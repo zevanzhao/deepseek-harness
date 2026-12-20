@@ -16,6 +16,8 @@ export function selectOfficeEngine(manifest, target) {
   const native = target.platform === 'linux' ? `linux-${target.arch}-glibc` : `${target.platform}-${target.arch}`
   const name = `@deepseek-ai/libreoffice-kit-${native}`
   if (!Object.hasOwn(manifest.optionalDependencies ?? {}, name)) {
+    // loong64-adaption3: loong64 无 libreoffice-kit 原生引擎, 跳过 Office 增强功能
+    if (target.platform === 'linux' && target.arch === 'loong64') return native
     throw new Error(`Office engine ${name} is not declared for ${target.platform}/${target.arch}.`)
   }
   return native
@@ -31,6 +33,10 @@ export async function officePackageDirectories(staging, target) {
   const entry = join(staging, 'node_modules', '@deepseek-ai', 'libreoffice-kit')
   const manifest = JSON.parse(await readFile(join(entry, 'package.json'), 'utf8'))
   const engineName = `@deepseek-ai/libreoffice-kit-${selectOfficeEngine(manifest, target)}`
+
+  // loong64-adaption3: loong64 无 LibreOffice 引擎, 不打包 Office 运行时
+  if (target.platform === 'linux' && target.arch === 'loong64'
+    && !existsSync(join(staging, 'node_modules', engineName))) return []
   const packages = new Set()
 
   /** @param {string} packageDirectory - Installed package directory. */

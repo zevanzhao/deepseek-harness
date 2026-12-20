@@ -58,6 +58,9 @@ export function loadDesktopPackageEnvironment(platform, environment = process.en
     if (platform !== 'darwin') throw new Error('desktop package: PACKAGE_MACOS_ZIP_COMPRESSION_LEVEL requires macOS')
     if (!['3', '7'].includes(zipCompression)) throw new Error('desktop package: workflow ZIP compression must be 3 or 7')
   }
+  // loong64-adaption[P17a]: Linux 目标无签名/公证凭据文件, 直接沿用调用方环境
+  // (不能套用 AMBIENT_RELEASE_SETTING 过滤, 它会连 DSH_DESKTOP_APP_ID 一起丢弃)
+  if (platform === 'linux') return { ...environment }
   const preset = environment.DSH_PACKAGING_PRESET
   const files = { win32: '.env.windows', linux: '.env.linux', darwin: '.env.macos' }
   if (!Object.hasOwn(files, platform)) throw new Error(`Unsupported Desktop packaging platform: ${platform}`)

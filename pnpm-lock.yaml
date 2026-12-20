@@ -22,10 +22,12 @@ patchedDependencies:
   '@fortune-sheet/react@1.0.4': 2932e52e79afcd4ced08cfa123b5eded786c85043da32f622f3e80af6fc96c37
   '@yao-pkg/pkg@6.21.0': 5f86cdffd46809beef2ec11e8cd2b34b263568f49546c9fb27b8094db9cc3914
   app-builder-lib@26.17.0: b70dc2a2a78ffabb80a4f14fafc7c103237f2b0a207e1f296fa1c1387ea29348
+  builder-util@26.16.0: 57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d
   exceljs@4.4.0: c1bf8ac8f319dab382f08e3a669b715e691d46c703ac5a4163eb383fbedd1d48
   lexical@0.49.0: 54c4413db208cf234cb68c6a837f2523d3b319aa17911f1da385af08362e1356
   mdast-util-gfm-autolink-literal@2.0.1: 7fa6fc7927128a45c3f148d31faf388806895e2de39c14a144200edbc1e7aaa0
   micromark-extension-gfm-autolink-literal@2.1.0: 906ae7c0cd1f69e7ee308a41bc0542e0085276ac7517e56e96f0ccaf5a89327d
+  node-addon-native-custom-loader@0.1.10: 61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c
   node-pty@1.2.0-beta.15: 9d30053266d0f39d3debe894c675867f6782da6bcadbc94a693b3cfb9eff8ed0
   sharp@0.35.5: 28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3
 
@@ -37522,7 +37524,7 @@ snapshots:
       ajv: 8.20.0
       asn1js: 3.0.10
       async-exit-hook: 2.0.1
-      builder-util: 26.16.0(supports-color@9.4.0)
+      builder-util: 26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0)
       builder-util-runtime: 9.7.0(supports-color@9.4.0)
       chromium-pickle-js: 0.2.0
       ci-info: 4.3.1
@@ -37779,7 +37781,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  builder-util@26.16.0(supports-color@9.4.0):
+  builder-util@26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0):
     dependencies:
       '@types/debug': 4.1.13
       builder-util-runtime: 9.7.0(supports-color@9.4.0)
@@ -38370,7 +38372,7 @@ snapshots:
   dmg-builder@26.17.0(electron-builder-squirrel-windows@26.17.0)(supports-color@9.4.0):
     dependencies:
       app-builder-lib: 26.17.0(patch_hash=b70dc2a2a78ffabb80a4f14fafc7c103237f2b0a207e1f296fa1c1387ea29348)(dmg-builder@26.17.0)(electron-builder-squirrel-windows@26.17.0)(supports-color@9.4.0)
-      builder-util: 26.16.0(supports-color@9.4.0)
+      builder-util: 26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0)
       fs-extra: 10.1.0
       js-yaml: 4.3.2
     transitivePeerDependencies:
@@ -38421,7 +38423,7 @@ snapshots:
   electron-builder-squirrel-windows@26.17.0(dmg-builder@26.17.0)(supports-color@9.4.0):
     dependencies:
       app-builder-lib: 26.17.0(patch_hash=b70dc2a2a78ffabb80a4f14fafc7c103237f2b0a207e1f296fa1c1387ea29348)(dmg-builder@26.17.0)(electron-builder-squirrel-windows@26.17.0)(supports-color@9.4.0)
-      builder-util: 26.16.0(supports-color@9.4.0)
+      builder-util: 26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0)
       electron-winstaller: 5.4.0(supports-color@9.4.0)
     transitivePeerDependencies:
       - dmg-builder
@@ -38430,7 +38432,7 @@ snapshots:
   electron-builder@26.17.0(electron-builder-squirrel-windows@26.17.0)(supports-color@9.4.0):
     dependencies:
       app-builder-lib: 26.17.0(patch_hash=b70dc2a2a78ffabb80a4f14fafc7c103237f2b0a207e1f296fa1c1387ea29348)(dmg-builder@26.17.0)(electron-builder-squirrel-windows@26.17.0)(supports-color@9.4.0)
-      builder-util: 26.16.0(supports-color@9.4.0)
+      builder-util: 26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0)
       builder-util-runtime: 9.7.0(supports-color@9.4.0)
       chalk: 4.1.2
       ci-info: 4.4.0
@@ -38447,7 +38449,7 @@ snapshots:
     dependencies:
       '@types/fs-extra': 9.0.13
       aws4: 1.13.2
-      builder-util: 26.16.0(supports-color@9.4.0)
+      builder-util: 26.16.0(patch_hash=57e5bb81d3c58e15c2d4ed19f717c4de8d113fc800562564c4544ba80653575d)(supports-color@9.4.0)
       builder-util-runtime: 9.7.0(supports-color@9.4.0)
       chalk: 4.1.2
       form-data: 4.0.6
@@ -40444,61 +40446,61 @@ snapshots:
 
   node-addon-api@7.1.1: {}
 
-  node-addon-native-custom-loader@0.1.10: {}
+  node-addon-native-custom-loader@0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c): {}
 
   node-addon-require-builtin-darwin-arm64@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-darwin-x64@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-linux-arm64-gnu@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-linux-arm64-musl@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-linux-loong64-gnu@https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-linux-x64-gnu@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-linux-x64-musl@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-win32-arm64-msvc@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-win32-ia32-msvc@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin-win32-x64-msvc@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optional: true
 
   node-addon-require-builtin@0.1.10:
     dependencies:
-      node-addon-native-custom-loader: 0.1.10
+      node-addon-native-custom-loader: 0.1.10(patch_hash=61f0ba48ae27156274f614d3eedce0972a19a6f092ace6dd072d34fecd88978c)
     optionalDependencies:
       node-addon-require-builtin-darwin-arm64: 0.1.10
       node-addon-require-builtin-darwin-x64: 0.1.10

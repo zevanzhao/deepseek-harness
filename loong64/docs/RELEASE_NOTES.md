@@ -64,14 +64,26 @@ Verified
 - tar archive extracted with bundled Node 24.24.0: check-deps.sh OK, dsh web 200
 - deb metadata and contents checked with dpkg-deb -I / -c
 
-Not included (Desktop)
-- Desktop is not shipped in this build. Upstream rc.4's Desktop package
-  requires Electron 44.11.5 and node-addon-native-custom-loader (no loong64
-  package); darkyzhou/electron-loong64 currently publishes up to 43.7.7.
-  Upstream package:target also rejects a linux-loong64 build host. A separate
-  community rc.3 port (acdcGGE/dsh_desktop-loong64) documents the additional
-  patches/runtime work (custom loader patch, loong64 runtime lock, LibreOffice
-  WASM fallback, source-built sherpa-onnx, Python wheels) needed for Desktop.
+Desktop (Electron 43.7.7, unsigned/experimental)
+- Built separately after the CLI/Web delivery using Electron 43.7.7 loong64
+  (darkyzhou/electron-loong64, embedded Node 24.21.0) and the MIT-licensed
+  rc.3 adaptation recipe acdcGGE/dsh_desktop-loong64 adapted to rc.4.
+- Artifacts:
+  - deepseek-harness_0.3.0.rc.4-1_loong64.deb
+  - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+  - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+  - deepseek-harness.desktop, install.sh, SHA256SUMS
+- SHA-256:
+  49ed169686640a5f9ee2a17bfc88815186f9424c10de94bb0af2cf4352ffc35a  deepseek-harness_0.3.0.rc.4-1_loong64.deb
+  b9a9658ed2ad4949ebbbe1e5767b681e27f97124a6533107d7bba39a8cd66599  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+  3a84f9dfb5f546fcb31de021c2ed6ffba3b4f953ff65a8c6bab84554f53a8ab8  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+  37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
+  40e2bf471e8730f62fa3731ef3789f16a35de36beb97a119bbef8c72e772a816  install.sh
+- Verified: 10/10 build gates, prepare-dsh + packaged-runtime smoke, Office
+  WASM DOCX/XLSX/PPTX round trips, CLI plugin install/remove, standalone tar
+  launch with Electron 43.7.7 (prints dsh web URL). See
+  loong64/desktop/RELEASE_NOTES-0.3.0-rc.4.md for details and caveats
+  (unsigned, reused rc.3-built wheels/sherpa/pty, bundled compat libs).
 
 Notes
 - Do not use upstream auto-updaters with this build; there is no loong64

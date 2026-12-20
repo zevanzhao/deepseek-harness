@@ -26,6 +26,7 @@ const TARGETS = {
   'mac-arm64': { platform: 'darwin', arch: 'arm64' },
   'mac-x64': { platform: 'darwin', arch: 'x64' },
   'linux-x64': { platform: 'linux', arch: 'x64' },
+  'linux-loong64': { platform: 'linux', arch: 'loong64' },  // loong64-adaption3[upload-targets]
   'win-x64': { platform: 'win32', arch: 'x64' },
 } as const satisfies Record<DesktopPackageTargetName, {
   readonly platform: NodeJS.Platform

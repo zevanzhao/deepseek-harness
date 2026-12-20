@@ -38,7 +38,8 @@ _PLATFORMS = _load_platforms()
 
 def _host_platform_tag() -> str:
     machine = platform.machine().lower()
-    arch = "arm64" if machine in {"arm64", "aarch64"} else "x64" if machine in {"x86_64", "amd64"} else machine
+    # loong64-adaption[P13]: platform.machine() 在龙芯上为 loongarch64, 归一化为 loong64
+    arch = "arm64" if machine in {"arm64", "aarch64"} else "x64" if machine in {"x86_64", "amd64"} else "loong64" if machine == "loongarch64" else machine
     system = platform.system().lower()
     key = (
         f"macos-{arch}"

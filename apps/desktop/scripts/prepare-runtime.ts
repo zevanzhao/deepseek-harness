@@ -23,6 +23,16 @@ type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
 async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
   const require = createRequire(import.meta.url)
   const { version } = require('electron/package.json') as { version: string }
+  // loong64-adaption3[electron-dist]: 官方 Electron 无 linux-loong64 构建, 复用外部发行版
+  const systemDist = process.env.DSH_DESKTOP_ELECTRON_DIST
+  if (platform === 'linux' && arch === 'loong64' && systemDist !== undefined && systemDist !== '') {
+    rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
+    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'copy:electron',
+      async () => cpSync(systemDist, BUILD_PATHS.electron, { recursive: true }))
+    return execFileSync(preparedElectronExecutable(BUILD_PATHS.electron, platform), ['-p', 'process.versions.node'], {
+      encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    }).trim()
+  }
   const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
     () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
   rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
@@ -42,7 +52,7 @@ function prepareCli({ platform, arch }: DesktopTarget): void {
     const minimumVersion = execFileSync('/usr/libexec/PlistBuddy', [
       '-c', 'Print LSMinimumSystemVersion', join(BUILD_PATHS.electron, 'Electron.app', 'Contents', 'Info.plist'),
     ], { encoding: 'utf8' }).trim()
-    prepareCommandLink(cli, arch, minimumVersion)
+    prepareCommandLink(cli, arch as 'arm64' | 'x64', minimumVersion)  // loong64-adaption[P17d]: 分支仅 darwin
   }
   cpSync(join(import.meta.dirname, '..', 'lib', 'command-manager-entry.js'), join(cli, 'command-manager.js'))
   cpSync(join(import.meta.dirname, 'command-path.ps1'), join(cli, 'command-path.ps1'))

@@ -6,6 +6,7 @@ import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, r
 import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'  // loong64-adaption[P12a]
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import extractZip from 'extract-zip'
@@ -31,11 +32,16 @@ export async function downloadPrimaryRuntimeAsset(url: string, sha256: string, c
   try { bytes = readFileSync(destination) } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     cached = false
-    const timeout = Number(process.env.DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS ?? '300000')
-    if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) throw new Error('DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS must be an integer from 1 to 2147483647')
-    const response = await fetch(url, { signal: AbortSignal.timeout(timeout) })
-    if (!response.ok) throw new Error(`primary runtime download: ${String(response.status)} ${url}`)
-    bytes = Buffer.from(await response.arrayBuffer())
+    // loong64-adaption[P12b]: file:// 轮子(本机构建产物)直读本地文件, 无需 HTTP 服务
+    if (url.startsWith('file://')) {
+      bytes = readFileSync(fileURLToPath(url))
+    } else {
+      const timeout = Number(process.env.DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS ?? '300000')
+      if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) throw new Error('DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS must be an integer from 1 to 2147483647')
+      const response = await fetch(url, { signal: AbortSignal.timeout(timeout) })
+      if (!response.ok) throw new Error(`primary runtime download: ${String(response.status)} ${url}`)
+      bytes = Buffer.from(await response.arrayBuffer())
+    }
   }
   if (createHash(algorithm).update(bytes).digest('hex') !== sha256) {
     rmSync(destination, { force: true })
@@ -91,12 +97,19 @@ export async function downloadRuntimeNpmPackage(artifact: RuntimeNpmArchive, des
 export async function downloadNodeRuntime(target: PrimaryRuntimeTarget, destination: string, cache: string): Promise<void> {
   const artifact = lock.targets[target]
   const filename = `node-v${lock.nodeVersion}-${artifact.nodeArchive}`
-  const archive = await downloadPrimaryRuntimeAsset(`https://nodejs.org/dist/v${lock.nodeVersion}/${filename}`, artifact.nodeSha256, cache)
+  // loong64-adaption[P6a]: nodejs.org 不发布 loong64, 改用 unofficial-builds.nodejs.org
+  const nodeBase = target === 'linux-loong64'
+    ? 'https://unofficial-builds.nodejs.org/download/release'
+    : 'https://nodejs.org/dist'
+  const archive = await downloadPrimaryRuntimeAsset(`${nodeBase}/v${lock.nodeVersion}/${filename}`, artifact.nodeSha256, cache)
   const staging = mkdtempSync(join(tmpdir(), 'dsh-node-'))
   try {
     if (target === 'win-x64') await extractZip(archive, { dir: staging })
+    // loong64-adaption[P19]: node-tar 不识别 xz, 交由系统 tar -xJf 解压
+    // (下载缓存按 sha256 命名, 没有扩展名, 因此按原始文件名判断)
+    else if (filename.endsWith('.tar.xz')) execFileSync('tar', ['-xJf', archive, '-C', staging])
     else await extractTar({ file: archive, cwd: staging })
-    const source = join(staging, filename.replace(/\.(?:zip|tar\.gz)$/u, ''))
+    const source = join(staging, filename.replace(/\.(?:zip|tar\.gz|tar\.xz)$/u, ''))  // loong64-adaption[P6b]: unofficial 源为 .tar.xz
     mkdirSync(join(destination, 'bin'), { recursive: true })
     cpSync(join(source, ...(target === 'win-x64' ? ['node.exe'] : ['bin', 'node'])),
       join(destination, 'bin', target === 'win-x64' ? 'node.exe' : 'node'))
@@ -107,9 +120,18 @@ export async function downloadNodeRuntime(target: PrimaryRuntimeTarget, destinat
 }
 
 async function pythonArchive(target: keyof typeof lock.targets, cache: string): Promise<string> {
-  const artifact = lock.targets[target]
-  const filename = `cpython-${lock.pythonVersion}+${lock.pythonRelease}-${artifact.pythonTarget}-install_only_stripped.tar.gz`
-  return downloadPrimaryRuntimeAsset(`https://github.com/astral-sh/python-build-standalone/releases/download/${lock.pythonRelease}/${encodeURIComponent(filename)}`, artifact.pythonSha256, cache)
+  // loong64-adaption[P6c]: astral-sh 官方发布不含 loongarch64; loong64 组织分叉提供,
+  // 且其版本/发布号可与全局锁定不同(按 target 覆盖; union 类型上需断言可选字段)
+  const artifact = lock.targets[target] as (typeof lock.targets)[keyof typeof lock.targets] & {
+    pythonVersion?: string
+    pythonRelease?: string
+    pythonBaseUrl?: string
+  }
+  const pythonVersion = artifact.pythonVersion ?? lock.pythonVersion
+  const pythonRelease = artifact.pythonRelease ?? lock.pythonRelease
+  const pythonBase = artifact.pythonBaseUrl ?? 'https://github.com/astral-sh/python-build-standalone/releases/download'
+  const filename = `cpython-${pythonVersion}+${pythonRelease}-${artifact.pythonTarget}-install_only_stripped.tar.gz`
+  return downloadPrimaryRuntimeAsset(`${pythonBase}/${pythonRelease}/${encodeURIComponent(filename)}`, artifact.pythonSha256, cache)
 }
 
 /**
@@ -207,7 +229,8 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
     const dependencies = join(output, 'dependencies')
     mkdirSync(dependencies, { recursive: true })
     const platform = target === 'win-x64' ? 'win32' : target.startsWith('linux-') ? 'linux' : 'darwin'
-    const arch = target.endsWith('-arm64') ? 'arm64' : 'x64'
+    // loong64-adaption[P6d]: 增加 loong64 架构判定
+    const arch = target.endsWith('-arm64') ? 'arm64' : target.endsWith('-loong64') ? 'loong64' : 'x64'
     let pnpmVersion: string | undefined
     if (!options.pythonOnly) {
       const node = join(dependencies, 'node')
@@ -230,7 +253,8 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
       platform,
       arch,
       payloadDigest: primaryRuntimePayloadDigest(target, lock, pnpmVersion),
-      python: lock.pythonVersion,
+      // loong64-adaption[P12c]: loong64 使用分叉仓库的 3.12.15 (与全局锁 3.12.14 同 ABI)
+      python: (lock.targets[target] as { pythonVersion?: string }).pythonVersion ?? lock.pythonVersion,
       ...(pnpmVersion === undefined ? {} : { node: lock.nodeVersion, pnpm: pnpmVersion }),
       pythonPackages: lock.pythonPackages,
     }

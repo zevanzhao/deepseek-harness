@@ -1,0 +1,33 @@
+# ===== 构建产物（由 make-*.sh / package-desktop.sh 生成，体积大，勿入仓）=====
+/dist/
+*.log
+
+# ===== 编译/运行时产物（由 build-wheels.sh 生成，可重建）=====
+/artifacts/
+
+# ===== 第三方参考仓库（仅本地参考，不入库）=====
+/reference-repo/
+
+# ===== Python 缓存 =====
+__pycache__/
+*.pyc
+
+# ===== 编辑器 / 系统临时 =====
+.DS_Store
+*~
+*.swp
+
+# ===== 会话级临时脚本（非仓库内容）=====
+/build-rc*.sh
+/resume*.sh
+/finalize*.sh
+/fetch-runtime-assets.sh
+
+# ===== 构建机本地库缓存（由 resolve-runtime-libs.py 生成，非源码）=====
+/blas-libs/
+
+# ===== WorkBuddy 会话数据（本地, 不入库）=====
+/.workbuddy/
+
+# 由 apply-adaption.sh / 构建过程生成，不入库
+/shims/

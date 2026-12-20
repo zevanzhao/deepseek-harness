@@ -140,18 +140,29 @@ The trimmed runtime is ~473 MB uncompressed (`node_modules` ~284 MB).
 `pnpm deploy` note: if you do try `pnpm deploy`, pnpm 11 asks for
 `forceLegacyDeploy: true`, but it still misses peer workspace packages.
 
-## Desktop status
+## Desktop (Electron 43.7.7) — built
 
-Upstream rc.4's Desktop package depends on Electron **44.11.5** and
-`node-addon-native-custom-loader`. On loong64:
+The rc.4 Desktop port is now built and packaged as an unsigned/experimental
+Electron 43.7.7 app. The full recipe, source layout, patch list and deviations
+from the rc.3 community port (`acdcGGE/dsh_desktop-loong64`, MIT) are in
+[`../desktop/README-0.3.0-rc.4.md`](../desktop/README-0.3.0-rc.4.md), with
+results and checksums in
+[`../desktop/RELEASE_NOTES-0.3.0-rc.4.md`](../desktop/RELEASE_NOTES-0.3.0-rc.4.md).
 
-- The official Electron 44.x build has no loong64 artifact, and
-  `darkyzhou/electron-loong64` currently publishes up to Electron 43.7.7
-  (Node 24.21.0). Electron 44.x would also require glibc 2.42.
-- `node-addon-native-custom-loader` has no loong64 package; loading native
-  modules in Electron needs an adaptation. The rc.3 community port
-  (`acdcGGE/dsh_desktop-loong64`) uses Electron 43.7.7 plus patches for
-  `node-addon-native-custom-loader` 0.1.10, loong64 runtime lock entries,
-  `pty.node`, LibreOffice WASM fallback and a source-built `sherpa-onnx`.
-- Those changes are a substantial separate port and are outside the CLI/Web
-  delivery timebox. See `STATUS.md` for what was attempted and the blockers.
+Short version:
+- Applied `apply-adaption.sh` + `apply-adaption-0.3.sh` + the rc.4 extra patch
+  (identical to rc.3 extra patch; applies cleanly), plus the
+  `sharp@0.35.5` shared-policy patch for the Desktop runtime patch classifier.
+- Used Electron 43.7.7 from `darkyzhou/electron-loong64` (embedded Node
+  24.21.0) with loong64 runtime Node 24.22.3 / Python 3.12.15 / pnpm 11.28.5.
+- 10/10 build gates passed, `prepare-dsh` and packaged-runtime smoke passed,
+  including CLI plugin install/remove and Office WASM DOCX/XLSX/PPTX
+  conversions. The tar and deb launch under X11 (Xvfb tested) and print the
+  local `dsh web` URL.
+- Build host had no sudo: Python wheels, sherpa-onnx 1.13.8 package and
+  pty.node came from the public rc.3 community build (matching rc.4 lock
+  versions), LibreOffice WASM 0.2.4 came from registry.loongnix.cn, and Debian
+  forky compat libraries (libxml2.so.2 / libopenblas.so.0 / libgfortran.so.5)
+  were downloaded/extracted and bundled in `compat-libs`.
+- Still unsigned with placeholder update origin; Electron 44.11.5 was not
+  possible on loong64.

@@ -6,11 +6,12 @@ export const desktopPackageWorkflows = {
   'mac-arm64': '.github/workflows/macos-package.yml',
   'mac-x64': '.github/workflows/macos-intel-package.yml',
   'linux-x64': '.github/workflows/linux-package.yml',
+  'linux-loong64': '.github/workflows/linux-package.yml',  // loong64-adaption3
   'win-x64': '.github/workflows/windows-package.yml',
 } as const
 
 /** Targets accepted in original-machine routes and retained package manifests. */
-export const desktopPublishTargetSchema = z.enum(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64'])
+export const desktopPublishTargetSchema = z.enum(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64', 'linux-loong64'])
 
 /**
  * Name the updater payload emitted by electron-builder for a target.
@@ -19,6 +20,7 @@ export const desktopPublishTargetSchema = z.enum(['mac-arm64', 'mac-x64', 'win-x
  * @returns Versioned payload basename.
  */
 export function desktopUpdatePayloadFilename(version: string, target: keyof typeof desktopPackageWorkflows): string {
+  if (target === 'linux-loong64') return `deepseek-harness-${version}-loong64.AppImage`  // loong64-adaption3
   if (target === 'linux-x64') return `deepseek-harness-${version}-linux-x86_64.AppImage`
   const suffix = `${target}.${target === 'win-x64' ? 'exe' : 'zip'}`
   return `deepseek-harness-${version}-${suffix}`
@@ -30,7 +32,7 @@ export function desktopUpdatePayloadFilename(version: string, target: keyof type
  * @returns Qualification recorded by a publishable package job.
  */
 export function desktopReleaseQualification(target: keyof typeof desktopPackageWorkflows) {
-  if (target === 'linux-x64') return 'appimage'
+  if (target === 'linux-x64' || target === 'linux-loong64') return 'appimage'
   return target === 'win-x64' ? 'signed' : 'notarized'
 }
 

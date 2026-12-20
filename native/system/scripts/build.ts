@@ -52,7 +52,9 @@ for (const name of readdirSync(join(root, 'packages')).sort()) {
     let flags: string[]
 
     if (binary.kind === 'static-musl' && process.platform === 'linux' && binary.tool === 'landlock-run') {
-      compiler = 'musl-gcc'
+      // loong64-adaption[P10]: Arch 等发行版无 musl-gcc 时回退 cc -static (静态 glibc 同样可执行)
+      const hasMuslGcc = existsSync('/usr/bin/musl-gcc') || existsSync('/usr/local/bin/musl-gcc')
+      compiler = hasMuslGcc ? 'musl-gcc' : 'cc'
       flags = ['-std=c11', '-Os', '-Wall', '-Wextra', '-Werror', '-static', '-s']
     } else if (binary.kind === 'node-api' && binary.tool === 'flock' && binary.napi === 8) {
       if (!existsSync(join(headers, 'node_api.h'))) {

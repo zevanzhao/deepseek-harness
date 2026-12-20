@@ -26,6 +26,10 @@ import { initProfile, readProfileManifest, writeProfileBundles, removeLinkProjec
 import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
 
 const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
+// loong64-adaption[P7a]: @vscode/ripgrep 不发布 linux-loong64 平台包, 用本地 shim
+// (bin/rg 来自系统 ripgrep) 补齐; 路径可用 DSH_LOONG64_RIPGREP_SHIM 覆盖
+const RIPGREP_LOONG64_SHIM = process.env.DSH_LOONG64_RIPGREP_SHIM
+  ?? '/data/code/dsh-desktop-build/dsh_desktop-loong64/shims/@vscode+ripgrep-linux-loong64'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
@@ -138,7 +142,13 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
     name: PROJECT_NAME,
     private: true,
     version: '0.0.0',
-    dependencies: desktopCorePackageOverrides(packageSet),
+    dependencies: {
+      ...desktopCorePackageOverrides(packageSet),
+      // loong64-adaption3[ripgrep-dep]: linux-loong64 目标注入 ripgrep shim
+      ...(process.env.DSH_DESKTOP_TARGET_PLATFORM === 'linux' && process.env.DSH_DESKTOP_TARGET_ARCH === 'loong64'
+        ? { '@vscode/ripgrep-linux-loong64': `file:${RIPGREP_LOONG64_SHIM}` }
+        : {}),
+    },
     dsh: { profile: { bundles: [...DESKTOP_BUNDLES] } },
   }
   writeJson(join(projectDir, 'package.json'), manifest)

@@ -56,7 +56,7 @@ packageExtensions:
 
 allowBuilds:
   esbuild: true
-  lefthook: true
+  lefthook: false  # loong64-adaption[P2]: lefthook 无 loong64 二进制
   # Cross-platform boundary for the persistent PTY backend, including ConPTY on Windows.
   node-pty: true
   # Pulled in by @earendil-works/pi-ai (optional LLM API backend). pnpm lists
@@ -158,7 +158,9 @@ patchedDependencies:
   '@fortune-sheet/react@1.0.4': patches/@fortune-sheet__react@1.0.4.patch
   '@yao-pkg/pkg@6.21.0': patches/@yao-pkg__pkg@6.21.0.patch
   app-builder-lib@26.17.0: patches/app-builder-lib@26.17.0.patch
+  builder-util@26.16.0: patches/builder-util@26.16.0.patch  # loong64-adaption[P32a]: Arch 枚举加 loong64
   exceljs@4.4.0: patches/exceljs@4.4.0.patch
+  node-addon-native-custom-loader@0.1.10: patches/node-addon-native-custom-loader@0.1.10.patch  # loong64-adaption[P32b]
   lexical@0.49.0: patches/lexical@0.49.0.patch
   mdast-util-gfm-autolink-literal@2.0.1: patches/mdast-util-gfm-autolink-literal@2.0.1.patch
   micromark-extension-gfm-autolink-literal@2.1.0: patches/micromark-extension-gfm-autolink-literal@2.1.0.patch

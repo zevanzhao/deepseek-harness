@@ -8,7 +8,7 @@ import { platformClientHeaders } from '@deepseek-ai/dsh-deepseek-account/client-
 export interface DesktopPolicyIdentity {
   readonly platform: 'win32' | 'darwin' | 'linux'
   readonly bundledDshVersion: string
-  readonly arch: 'x64' | 'arm64'
+  readonly arch: 'x64' | 'arm64' | 'loong64'  // loong64-adaption3[mup-arch]
   readonly channel: 'nightly' | 'stable' | 'develop'
 }
 

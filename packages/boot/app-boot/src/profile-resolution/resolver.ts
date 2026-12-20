@@ -761,18 +761,25 @@ class ResolutionRouter {
 
 function internalModules(): InternalModules {
   const require = createRequire(import.meta.url)
-  const addon = require('node-addon-require-builtin') as { requireBuiltin(moduleId: string): unknown }
-  const esmModule = addon.requireBuiltin('internal/modules/esm/loader') as {
+  // loong64-adaption[P27]: 龙芯没有 node-addon-require-builtin 原生构建, 且其 Electron 指纹表
+  // 只覆盖官方 Electron 版本; host 启动带 --expose-internals, 先直接 require 内部模块,
+  // 取不到时再回退到原生 addon (不检查 execArgv: 经 argv 传入时它不一定出现在 execArgv 中)。
+  const requireInternal = (moduleId: string): unknown => {
+    try { return require(moduleId) } catch { /* internals are private without --expose-internals */ }
+    const addon = require('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+    return addon.requireBuiltin(moduleId)
+  }
+  const esmModule = requireInternal('internal/modules/esm/loader') as {
     getOrInitializeCascadedLoader(): ModuleLoaderV1 | ModuleLoaderV2
   }
-  const cjsModule = addon.requireBuiltin('internal/modules/cjs/loader') as { Module: CommonJsModule }
-  const cjsHelpers = addon.requireBuiltin('internal/modules/helpers') as {
+  const cjsModule = requireInternal('internal/modules/cjs/loader') as { Module: CommonJsModule }
+  const cjsHelpers = requireInternal('internal/modules/helpers') as {
     getCjsConditions(): ReadonlySet<string>
   }
-  const esmUtils = addon.requireBuiltin('internal/modules/esm/utils') as {
+  const esmUtils = requireInternal('internal/modules/esm/utils') as {
     getDefaultConditions(): readonly string[]
   }
-  const esmResolve = addon.requireBuiltin('internal/modules/esm/resolve') as {
+  const esmResolve = requireInternal('internal/modules/esm/resolve') as {
     defaultResolve(
       specifier: string,
       context: { parentURL?: string; conditions?: readonly string[] },

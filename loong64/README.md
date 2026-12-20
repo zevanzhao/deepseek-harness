@@ -13,16 +13,24 @@ Built on a Loongson 3B6000 (Debian forky/sid, loong64/la64v1.0, glibc 2.43).
 | Web UI (`dsh web`) | ✅ works | `/` → 200 after token login; all 8 build gates pass |
 | Native system addons | ✅ works | `landlock-run` static musl binary, glibc+musl flock, `system.node` |
 | SQLite / sharp / koffi / node-pty | ✅ works | system `node:sqlite`, sharp 0.35.5 + libvips 8.18.7, koffi 3.1.1, pty spawn |
-| Desktop (Electron) | ⚠️ blocked / not shipped | upstream wants Electron 44.11.5; loong64 has 43.7.7 and no `node-addon-native-custom-loader` package. See [docs/STATUS.md](docs/STATUS.md). |
+| Desktop (Electron 43.7.7) | ✅ built (unsigned/experimental) | Electron 43.7.7 loong64 + rc.3-compatible runtime assets; packaged smoke & Office WASM tests pass. See [desktop/README-0.3.0-rc.4.md](desktop/README-0.3.0-rc.4.md). |
 
 ## Releases
 
-Artifacts for `0.3.0-rc.4`:
+CLI/Web artifacts for `0.3.0-rc.4`:
 
 - `deepseek-harness_0.3.0-rc.4_loong64.deb` — installs `/usr/bin/dsh`, uses system `nodejs >= 24.22.3`
 - `deepseek-harness-linux-loong64-0.3.0-rc.4.tar.gz` — standalone, embeds portable Node.js 24.24.0
 - `deepseek-harness-linux-loong64-0.3.0-rc.4.tar.xz` — same as tar.gz, xz-compressed
 - `RELEASE_NOTES.md`, `SHA256SUMS`
+
+Desktop (Electron 43.7.7, unsigned/experimental) artifacts:
+
+- `deepseek-harness_0.3.0.rc.4-1_loong64.deb` — installs `/opt/deepseek-harness` + `/usr/bin/deepseek-harness`
+- `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz`
+- `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz`
+- `deepseek-harness.desktop`, `install.sh`, `SHA256SUMS`
+- Notes/hashes: [desktop/RELEASE_NOTES-0.3.0-rc.4.md](desktop/RELEASE_NOTES-0.3.0-rc.4.md)
 
 ## Install
 
@@ -56,16 +64,16 @@ See [docs/INSTALL.md](docs/INSTALL.md) and [docs/DEPENDENCIES.md](docs/DEPENDENC
 
 ## Known limitations
 
-- **Desktop is not included.** Upstream Electron 44.11.5 has no loong64 build;
-  `darkyzhou/electron-loong64` has 43.7.7 (Node 24.21.0, glibc >= 2.42), and
-  `node-addon-native-custom-loader` has no loong64 package. A community port
-  for rc.3 (`acdcGGE/dsh_desktop-loong64`) shows the additional work needed
-  (custom loader patch, loong64 runtime lock, LibreOffice WASM fallback,
-  source-built sherpa-onnx, Python wheels). It is a separate port beyond the
-  CLI/Web delivery.
-- The tar archives bundle the official Node unofficial-builds v24.24.0 loong64
-  tarball; node-pty references GLIBC_2.42, so new-world glibc >= 2.42 is
-  required.
+- **Desktop uses Electron 43.7.7 (not 44.11.5).** There is no loong64 Electron
+  44 build; the Desktop port adopts the rc.2/rc.3 community adaptation
+  (`acdcGGE/dsh_desktop-loong64`, MIT) with Electron 43.7.7, an
+  `--expose-internals` workaround for the missing native custom-loader, and
+  LibreOffice WASM fallback. It is an unsigned/experimental build; voice models
+  and auto-updates are not provided. See [desktop/README-0.3.0-rc.4.md](desktop/README-0.3.0-rc.4.md).
+- The CLI/Web tar archives bundle the official Node unofficial-builds v24.24.0
+  loong64 tarball; node-pty references GLIBC_2.42, so new-world glibc >= 2.42
+  is required. Desktop bundles compat libs (`libxml2.so.2`, `libopenblas.so.0`,
+  `libgfortran.so.5`) for its Python runtime.
 - Do not use upstream auto-updaters; there is no loong64 release feed.
 - `pnpm deploy` in pnpm 11.28.5 omits workspace peer packages; the build uses
   a trimmed workspace + `pnpm install --prod` instead (see build docs).
@@ -83,5 +91,6 @@ One-shot build on a prepared LoongArch64 machine:
 bash loong64/build-all.sh
 ```
 
-The source port is committed on branch `loong64-dsh-v0.3.0-rc.4`; the combined
-patch is also available at `loong64/patches/dsh-v0.3.0-rc.4-loong64.patch`.
+The CLI/Web source port is on branch `loong64-dsh-v0.3.0-rc.4` (patch at
+`loong64/patches/dsh-v0.3.0-rc.4-loong64.patch`); the Desktop port is on
+branch `loong64-dsh-v0.3.0-rc.4-desktop` with recipe under `loong64/desktop/`.

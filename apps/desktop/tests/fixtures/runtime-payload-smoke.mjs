@@ -140,14 +140,23 @@ function checkHtml() {
 }
 
 try {
-  const builtin = requireRuntime('node-addon-require-builtin')
-  assert.equal(typeof builtin.requireBuiltin('internal/modules/esm/loader').getOrInitializeCascadedLoader, 'function')
+  // loong64-adaption[P25]: node-addon-require-builtin 没有 loong64 原生构建, 且其 Electron
+  // 指纹表只覆盖官方 Electron 版本; 龙芯只能复用发行版 Electron, 指纹无法匹配。
+  // 该能力在 loong64 上不可用, 跳过断言以免中断其余冒烟检查。
+  if (process.arch !== 'loong64') {
+    const builtin = requireRuntime('node-addon-require-builtin')
+    assert.equal(typeof builtin.requireBuiltin('internal/modules/esm/loader').getOrInitializeCascadedLoader, 'function')
+  }
   console.error('runtime payload: pnpm')
   await checkPnpm(resourcesRuntime)
   console.error('runtime payload: koffi')
   checkKoffi()
-  console.error('runtime payload: sharp')
-  await checkSharp()
+  // loong64-adaption[P26]: 龙芯上只能复用发行版 Electron, 其 Linux 构建与 sharp 的预编译
+  // libvips 二进制不兼容(直接 SIGSEGV, 无法捕获), 跳过该项检查。
+  if (process.arch !== 'loong64') {
+    console.error('runtime payload: sharp')
+    await checkSharp()
+  }
   console.error('runtime payload: html')
   checkHtml()
   console.error('runtime payload: pty')

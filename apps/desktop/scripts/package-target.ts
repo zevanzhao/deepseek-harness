@@ -55,9 +55,9 @@ export type DesktopPackageTargetName = DesktopBuildTarget
 export interface DesktopPackageTarget {
   readonly name: DesktopBuildTarget
   readonly platform: 'darwin' | 'win32' | 'linux'
-  readonly arch: 'arm64' | 'x64'
+  readonly arch: 'arm64' | 'x64' | 'loong64'  // loong64-adaption3[pt-arch]
   readonly builderPlatform: '--mac' | '--win' | '--linux'
-  readonly builderArch: '--arm64' | '--x64'
+  readonly builderArch: '--arm64' | '--x64' | ''  // loong64-adaption3[pt-builder-arch]
 }
 
 const TARGETS: Record<DesktopBuildTarget, DesktopPackageTarget> = {
@@ -82,6 +82,14 @@ const TARGETS: Record<DesktopBuildTarget, DesktopPackageTarget> = {
     arch: 'x64',
     builderPlatform: '--win',
     builderArch: '--x64',
+  },
+  // loong64-adaption[P4c]: Linux LoongArch64 (Arch Linux Ports / Loongnix)
+  'linux-loong64': {
+    name: 'linux-loong64',
+    platform: 'linux',
+    arch: 'loong64',
+    builderPlatform: '--linux',
+    builderArch: '',  // loong64-adaption3: electron-builder CLI 不认 --loong64
   },
 }
 
@@ -180,7 +188,7 @@ export function resolveDesktopPackageTarget(
     throw new Error(`desktop package: unsupported target ${JSON.stringify(name)}; expected ${Object.keys(TARGETS).join(', ')}`)
   }
   const target = TARGETS[name]
-  if (target.platform === 'linux' && (hostPlatform !== 'linux' || hostArch !== 'x64')) {
+  if (target.platform === 'linux' && (hostPlatform !== 'linux' || (target.arch !== 'loong64' && hostArch !== 'x64'))) {
     throw new Error('desktop package: linux-x64 requires a Linux x64 build host')
   }
   if (target.platform === 'win32' && (hostPlatform !== 'win32' || hostArch !== 'x64')) {
@@ -281,7 +289,7 @@ export function desktopElectronBuilderArguments(
     'electron-builder.config.mjs',
     target.builderPlatform,
     ...(artifact === undefined ? [] : [artifact.format]),
-    target.builderArch,
+    ...(target.builderArch === '' ? [] : [target.builderArch]),  // loong64-adaption3[builder-arch-arg]
     '--publish',
     'never',
     ...(directory ? ['--dir'] : []),
@@ -539,6 +547,17 @@ export async function packageTarget(
       '--pack-destination',
       buildPaths.packedLandlock,
     ], buildEnv, REPOSITORY_ROOT)
+    // loong64-adaption[P11]: 平台包未发布到任何 registry, 随 entry 一并打进本地包集,
+    // 由 runtime 项目的 overrides 强制解析到该 tarball
+    if (target.name === 'linux-loong64') {
+      await executePreparation([
+        '--dir',
+        'native/system/packages/linux-loong64',
+        'pack',
+        '--pack-destination',
+        buildPaths.packedLandlock,
+      ], buildEnv, REPOSITORY_ROOT)
+    }
   }
   const prepareRuntime = () => executePreparation(
     ['run', 'prepare:runtime', ...(signPrimaryRuntime ? ['--defer-primary-runtime-smoke'] : [])], downloadEnv)
@@ -565,7 +584,7 @@ export async function packageTarget(
     ], electronBuilderEnv)
     await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts'], targetEnv)
     await withMacOSNotarizationProxy(mac?.notarizationProxy, () => packageMacOSArtifacts({
-      arch: target.arch,
+      arch: target.arch as 'arm64' | 'x64',  // loong64-adaption[P15e]: 该分支只在 darwin 下进入
       // electron-builder named these artifacts after the published version, so locating them uses the same identifier.
       version: resolveDesktopBuildVersion(environment, packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')),
       artifactsRoot: buildPaths.artifacts,

@@ -14,7 +14,7 @@ Node heap 2 GB, pnpm network concurrency 4).
 | pnpm | 11.28.5 (standalone tarball) |
 | Portable Node (tar archives) | v24.24.0 official unofficial-builds loong64 tarball (self-contained, GLIBC <= 2.38) |
 | musl-gcc | `loongarch64-linux-gnu-gcc (Debian 16.2.0-8) 16.2.0` |
-| Electron for Desktop | not built (upstream asks 44.11.5; loong64 has 43.7.7) |
+| Electron for Desktop | 43.7.7 loong64 (darkyzhou/electron-loong64, embedded Node 24.21.0); built and smoke-tested |
 
 ## Build results
 
@@ -73,25 +73,32 @@ b1176d6a97151272fec033f010a37945035252fc67cda8650e88c5c0719399f5  deepseek-harne
 bb5a27e4116a626a2db68e5236c5d8c72f4a844f3f6675e42202100315fe1a8f  deepseek-harness-linux-loong64-0.3.0-rc.4.tar.xz
 ```
 
-## Desktop investigation
+## Desktop build (Electron 43.7.7, rc.4)
 
-Attempted / evaluated on 3B6000:
+The Desktop port was completed after the CLI/Web delivery using Electron
+43.7.7 (darkyzhou/electron-loong64) and the rc.2/rc.3 adaptation recipe from
+acdcGGE/dsh_desktop-loong64 (MIT), adapted to rc.4. Details and provenance:
+[`../desktop/README-0.3.0-rc.4.md`](../desktop/README-0.3.0-rc.4.md).
 
-1. Official `pnpm --dir apps/desktop exec tsx scripts/package-target.ts --dir --unsigned`
-   fails immediately with `desktop package: unsupported build host linux-loong64`
-   (upstream `TARGETS` only contains linux-x64, mac-arm64/x64, win-x64).
-2. Upstream rc.4 pins Electron 44.11.5. The loong64 Electron community builds
-   (`darkyzhou/electron-loong64`) top out at 43.7.7 (Node 24.21.0); official
-   Electron 44.x has no loong64 artifact and needs glibc 2.42.
-3. `node-addon-native-custom-loader` 0.1.10 has no loong64 prebuilt package;
-   upstream `app-boot` disables it on loong64 only via extra source patches
-   (using `--expose-internals` in the reference rc.3 port).
-4. Desktop additionally needs primary-runtime Node+Python+wheels, a
-   LibreOffice engine fallback (WASM on loong64), and sherpa-onnx (a Chatbox
-   side build exists at `/data/code/sherpa-onnx-1.13.8`, but the full Desktop
-   adaptation is still substantial).
-5. Reference community port for rc.3: `acdcGGE/dsh_desktop-loong64`
-   (Electron 43.7.7, unsigned, multi-hundred-MB runtime). Porting it to rc.4
-   and validating Desktop is outside this CLI/Web delivery timebox.
+| Item | Result |
+| --- | --- |
+| Electron | 43.7.7 loong64 (embedded Node 24.21.0) |
+| Runtime | Node 24.22.3, Python 3.12.15, pnpm 11.28.5 |
+| Build gates | 10/10 passed in 287.98 s |
+| prepare-dsh smoke | passed; node=24.21.0; koffi/sharp/html/pty/pnpm/grep/glob true; CLI plugin install/remove passed; Office DOCX/XLSX/PPTX conversions passed |
+| Packaged runtime smoke | passed (`smoke-packaged-runtime.ts --unsigned`) |
+| electron-builder | produced `linux-loong64-unpacked` (app.asar ~390 MB), unsigned |
+| Linux unpacked app | ~1.6 GB installed; deb built 387 MB (`Version: 0.3.0.rc.4-1`) |
+| Tar archive clean launch | Electron + renderer/utility/GPU processes started; printed `dsh web: http://127.0.0.1:43677/?token=...` under Xvfb :93 |
+| Compat libs | bundled `libxml2.so.2`, `libopenblas.so.0`, `libgfortran.so.5`; deb also Depends on `libopenblas0-pthread`, `libxml2` |
+| Limitations | unsigned; Electron 43.7.7 instead of 44.11.5; rc.3-built wheels/sherpa/pty reused (matching versions) because host lacks apt dev packages; no voice models; placeholder updates |
 
-CLI + Web are fully usable now; Desktop remains a separate port.
+Desktop artifacts and SHA-256:
+
+```
+49ed169686640a5f9ee2a17bfc88815186f9424c10de94bb0af2cf4352ffc35a  deepseek-harness_0.3.0.rc.4-1_loong64.deb
+b9a9658ed2ad4949ebbbe1e5767b681e27f97124a6533107d7bba39a8cd66599  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+3a84f9dfb5f546fcb31de021c2ed6ffba3b4f953ff65a8c6bab84554f53a8ab8  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
+40e2bf471e8730f62fa3731ef3789f16a35de36beb97a119bbef8c72e772a816  install.sh
+```

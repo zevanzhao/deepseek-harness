@@ -162,21 +162,58 @@ async function main(): Promise<void> {
         }, join(DSH_OUTPUT_ROOT, 'node_modules', 'sharp'), BUILD_PATHS.downloads)
       }
     })
+    if (target.arch === 'loong64') {
+      // loong64-adaption3: 上游 runtime 里 node-pty/@lydell 包缺 loong64 预编译, 构建时补齐
+      const ptyPrebuild = process.env.DSH_LOONG64_PTY_NODE
+      if (ptyPrebuild !== undefined && existsSync(ptyPrebuild)) {
+        for (const pkg of ['node-pty', '@lydell/node-pty-linux-loong64', '@lydell/node-pty']) {
+          const root = join(DSH_OUTPUT_ROOT, 'node_modules', ...pkg.split('/'))
+          if (!existsSync(root)) continue
+          const dest = join(root, 'prebuilds', 'linux-loong64')
+          mkdirSync(dest, { recursive: true })
+          copyFileSync(ptyPrebuild, join(dest, 'pty.node'))
+          console.log(`desktop runtime: injected loong64 pty.node into ${pkg}`)
+        }
+      }
+    }
     writeFileSync(join(DSH_OUTPUT_ROOT, 'package.json'), `${JSON.stringify({
       name: '@deepseek-ai/dsh-desktop-runtime', private: true, version: release.version, type: 'module',
-      dependencies: Object.fromEntries(packageSet.packages.map(entry => [entry.name, entry.version])),
+      dependencies: {
+        ...Object.fromEntries(packageSet.packages.map(entry => [entry.name, entry.version])),
+        ...(target.arch === 'loong64' && process.env.DSH_LOONG64_OFFICE_WASM !== undefined && existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', 'libreoffice-kit-wasm', 'prebuilds.json')) ? { '@deepseek-ai/libreoffice-kit-wasm': '0.2.4' } : {}),
+      },
     }, undefined, 2)}\n`)
     for (const file of DESKTOP_HOST_RUNTIME_FILES) {
       if (!existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', DESKTOP_HOST_PACKAGE, file))) {
         throw new Error(`desktop runtime: missing private Host file ${file}`)
       }
     }
-    if (!existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
-      throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
+    // loong64-adaption4: loong64 无原生 Office 引擎, 注入跨平台 WASM 引擎(libreoffice-kit-wasm)
+    if (target.arch === 'loong64') {
+      const wasmEngine = process.env.DSH_LOONG64_OFFICE_WASM
+      if (wasmEngine !== undefined && existsSync(join(wasmEngine, 'prebuilds.json'))) {
+        const dest = join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', 'libreoffice-kit-wasm')
+        rmSync(dest, { recursive: true, force: true })
+        cpSync(wasmEngine, dest, { recursive: true })
+        console.log(`desktop runtime: injected LibreOffice WASM engine from ${wasmEngine}`)
+      }
     }
+    // loong64-adaption5: 注入自编译的 sherpa-onnx 原生包(onnxruntime 1.21)
+    if (target.arch === 'loong64') {
+      const sherpaDir = process.env.DSH_LOONG64_SHERPA_DIR
+      if (sherpaDir !== undefined && existsSync(join(sherpaDir, 'sherpa-onnx.node'))) {
+        const dest = join(DSH_OUTPUT_ROOT, 'node_modules', 'sherpa-onnx-linux-loong64')
+        rmSync(dest, { recursive: true, force: true })
+        cpSync(sherpaDir, dest, { recursive: true, dereference: true })
+        console.log(`desktop runtime: injected sherpa-onnx loong64 package from ${sherpaDir}`)
+      }
+    }
+    if (target.arch !== 'loong64' && !existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
+      throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
+    }  // loong64-adaption3: loong64 无 Office 引擎, 跳过校验
     if (target.platform === 'win32') {
-      verifyWindowsCuaHelper(DSH_OUTPUT_ROOT, target.arch)
-      verifyAppCastHelper(DSH_OUTPUT_ROOT, target.arch,
+      verifyWindowsCuaHelper(DSH_OUTPUT_ROOT, target.arch as 'arm64' | 'x64')  // loong64-adaption3
+      verifyAppCastHelper(DSH_OUTPUT_ROOT, target.arch as 'arm64' | 'x64',
         manifestVersion(join(DSH_OUTPUT_ROOT, 'node_modules/@deepseek-ai/libreoffice-kit/package.json'), 'LibreOffice Kit'))
     }
     if (target.platform === 'darwin' || target.platform === 'win32') {
@@ -185,8 +222,8 @@ async function main(): Promise<void> {
     }
     if (process.platform === 'darwin' && process.env.DSH_DESKTOP_UNSIGNED !== '1') {
       const cacheDirectory = resolveMacOSSignatureCacheDirectory(process.env, BUILD_PATHS.root)
-      await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:dsh-native', () => signMacOSRuntime(DSH_OUTPUT_ROOT, resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory))
-      await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:primary-native', () => signMacOSRuntime(join(RUNTIME_ROOT, 'primary-runtime'), resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory, 'primary'))
+      await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:dsh-native', () => signMacOSRuntime(DSH_OUTPUT_ROOT, resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch as 'arm64' | 'x64', cacheDirectory))  // loong64-adaption[P17d])
+      await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:primary-native', () => signMacOSRuntime(join(RUNTIME_ROOT, 'primary-runtime'), resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch as 'arm64' | 'x64', cacheDirectory, 'primary'))  // loong64-adaption[P17d])
     }
     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:manifests', () => prepareRuntimeManifests(DSH_OUTPUT_ROOT))
     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:primary-smoke', async () => smokePrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime')))
@@ -195,12 +232,19 @@ async function main(): Promise<void> {
       return writeRuntime(DSH_OUTPUT_ROOT, release, packageSet.packages.map(entry => entry.name), target)
     })
     const descriptor = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:verify-before-smoke', () => verifyDesktopRuntime(DSH_OUTPUT_ROOT, release.version, target))
+    if (target.arch === 'loong64') {
+      for (const pkg of ['node-pty', '@lydell/node-pty-linux-loong64']) {
+        const f = join(DSH_OUTPUT_ROOT, 'node_modules', ...pkg.split('/'), 'prebuilds', 'linux-loong64', 'pty.node')
+        console.log(`[dbg] ${f} exists=${existsSync(f)} bytes=${existsSync(f) ? readFileSync(f).length : 0}`)
+      }
+    }
     if (!process.argv.includes('--defer-runtime-smoke')) {
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:smoke', () => smokePreparedRuntime(DSH_OUTPUT_ROOT, NODE, RUNTIME_ROOT, descriptor))
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:verify-after-smoke', () => verifyDesktopRuntime(DSH_OUTPUT_ROOT, release.version, target))
     }
   } catch (error) {
-    rmSync(DSH_OUTPUT_ROOT, { recursive: true, force: true })
+    if (process.env.DSH_KEEP_FAILED_RUNTIME === '1') console.error(`[dbg] keep failed runtime: ${DSH_OUTPUT_ROOT}`)
+    else rmSync(DSH_OUTPUT_ROOT, { recursive: true, force: true })
     throw error
   } finally {
     let cleaned = false

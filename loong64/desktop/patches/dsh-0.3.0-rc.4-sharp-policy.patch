@@ -1,0 +1,12 @@
+diff --git a/apps/desktop/scripts/runtime-patch-policy.ts b/apps/desktop/scripts/runtime-patch-policy.ts
+--- a/apps/desktop/scripts/runtime-patch-policy.ts
++++ b/apps/desktop/scripts/runtime-patch-policy.ts
+@@ -24,6 +24,8 @@
+   'mdast-util-gfm-autolink-literal@2.0.1': { scope: 'workspace-only', reason: 'The patched Markdown parser is embedded in the client bundle.' },
+   'micromark-extension-gfm-autolink-literal@2.1.0': { scope: 'workspace-only', reason: 'The patched Markdown parser is embedded in the client bundle.' },
+   'node-pty@1.2.0-beta.15': { scope: 'workspace-only', reason: 'Runtime terminals need helper resolution and Windows worker cleanup.' },
++  // loong64 CLI/Web port: sharp needs loong64 binding selection in the Desktop runtime too.
++  'sharp@0.35.5': { scope: 'shared', reason: 'LoongArch64 sharp loads @img/sharp-linux-loong64 at runtime.' },
+ }
+ 
+ /** Reviewed Desktop dependency constraints, independent of patch selection. */
