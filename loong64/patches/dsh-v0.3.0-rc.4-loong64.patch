@@ -1,0 +1,727 @@
+diff --git a/.npmrc b/.npmrc
+new file mode 100644
+index 00000000..ab17a17a
+--- /dev/null
++++ b/.npmrc
+@@ -0,0 +1,4 @@
++@img:registry=https://registry.loong64.com/
++@oxlint:registry=https://registry.loongnix.cn:5873/
++@oxlint-tsgolint:registry=https://registry.loongnix.cn:5873/
++@rolldown:registry=https://registry.loongnix.cn:5873/
+diff --git a/native/system/packages/entry/package.json b/native/system/packages/entry/package.json
+index f23ad17d..50615112 100644
+--- a/native/system/packages/entry/package.json
++++ b/native/system/packages/entry/package.json
+@@ -41,6 +41,7 @@
+     "@deepseek-ai/node-addon-system-darwin-arm64": "workspace:~",
+     "@deepseek-ai/node-addon-system-darwin-x64": "workspace:~",
+     "@deepseek-ai/node-addon-system-linux-arm64": "workspace:~",
+-    "@deepseek-ai/node-addon-system-linux-x64": "workspace:~"
++    "@deepseek-ai/node-addon-system-linux-x64": "workspace:~",
++    "@deepseek-ai/node-addon-system-linux-loong64": "workspace:~"
+   }
+ }
+diff --git a/native/system/packages/linux-loong64/LICENSE b/native/system/packages/linux-loong64/LICENSE
+new file mode 100644
+index 00000000..8187059c
+--- /dev/null
++++ b/native/system/packages/linux-loong64/LICENSE
+@@ -0,0 +1,28 @@
++BSD 3-Clause License
++
++Copyright (c) 2026, node-addon-landlock-run contributors
++
++Redistribution and use in source and binary forms, with or without
++modification, are permitted provided that the following conditions are met:
++
++1. Redistributions of source code must retain the above copyright notice, this
++   list of conditions and the following disclaimer.
++
++2. Redistributions in binary form must reproduce the above copyright notice,
++   this list of conditions and the following disclaimer in the documentation
++   and/or other materials provided with the distribution.
++
++3. Neither the name of the copyright holder nor the names of its
++   contributors may be used to endorse or promote products derived from
++   this software without specific prior written permission.
++
++THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
++AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
++DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
++FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
++DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
++SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
++CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
++OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+diff --git a/native/system/packages/linux-loong64/README.i18n.yaml b/native/system/packages/linux-loong64/README.i18n.yaml
+new file mode 100644
+index 00000000..680eb355
+--- /dev/null
++++ b/native/system/packages/linux-loong64/README.i18n.yaml
+@@ -0,0 +1,10 @@
++# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
++# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
++# After editing either side, bring the other along and re-record with:
++#   pnpm run verify-translation-pairing --write native/system/packages/linux-arm64/README.md
++/:
++  en: 942d2c5dd9dbc58f
++  zh: d30204e653a55bd4
++/deepseek-ai-node-addon-system-linux-arm64:
++  en: ff40f2ee61173e91
++  zh: 076fcf1246428ecc
+diff --git a/native/system/packages/linux-loong64/README.md b/native/system/packages/linux-loong64/README.md
+new file mode 100644
+index 00000000..14dd5a3d
+--- /dev/null
++++ b/native/system/packages/linux-loong64/README.md
+@@ -0,0 +1,11 @@
++---
++description: "Prebuilt Landlock launcher and POSIX flock addons for Linux loong64."
++kind: "package-library"
++---
++# @deepseek-ai/node-addon-system-linux-loong64
++
++English | [中文](README.zh.md)
++
++This platform package contains the static musl executable `bin/landlock-run` and Node-API v8 addons `bin/glibc/system.node` and `bin/musl/system.node`. The entry chooses the addon matching the running Node process's libc; the Landlock executable serves both libc systems.
++
++The package contains no JavaScript or installation build script. Platform prepack checks complete payloads, ELF architecture, Node-API exports, and launcher executability; the installed-artifact rehearsal checks bytes and executes native behavior. See the workspace [support matrix](../../docs/support-matrix.md).
+diff --git a/native/system/packages/linux-loong64/README.zh.md b/native/system/packages/linux-loong64/README.zh.md
+new file mode 100644
+index 00000000..56e70300
+--- /dev/null
++++ b/native/system/packages/linux-loong64/README.zh.md
+@@ -0,0 +1,11 @@
++---
++description: "为 Linux loong64 提供预编译 Landlock 启动器和 POSIX flock addon。"
++kind: "package-library"
++---
++# @deepseek-ai/node-addon-system-linux-loong64
++
++[English](README.md) | 中文
++
++此平台包包含静态 musl 可执行文件 `bin/landlock-run`，以及 Node-API v8 addon `bin/glibc/system.node` 和 `bin/musl/system.node`。入口会选择与正在运行的 Node 进程所用 libc 匹配的 addon；Landlock 可执行文件在两种 libc 系统上共用。
++
++包中没有 JavaScript 或安装编译脚本。平台 prepack 检查产物完整性、ELF 架构、Node-API 导出和启动器可执行权限；已安装产物演练核对字节并执行原生行为。参见工作区的[支持矩阵](../../docs/support-matrix.md)。
+diff --git a/native/system/packages/linux-loong64/package.json b/native/system/packages/linux-loong64/package.json
+new file mode 100644
+index 00000000..89c2781a
+--- /dev/null
++++ b/native/system/packages/linux-loong64/package.json
+@@ -0,0 +1,31 @@
++{
++  "name": "@deepseek-ai/node-addon-system-linux-loong64",
++  "version": "0.1.2",
++  "description": "Linux loong64 system binaries: static Landlock launcher and glibc/musl Node-API flock addons",
++  "repository": {
++    "type": "git",
++    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
++    "directory": "native/system/packages/linux-loong64"
++  },
++  "os": [
++    "linux"
++  ],
++  "cpu": [
++    "loong64"
++  ],
++  "files": [
++    "README.md",
++    "bin/",
++    "prebuilds.json"
++  ],
++  "scripts": {
++    "prepack": "node ../../scripts/verify-launcher-binary.mjs"
++  },
++  "engines": {
++    "node": ">=20"
++  },
++  "license": "BSD-3-Clause",
++  "publishConfig": {
++    "access": "public"
++  }
++}
+diff --git a/native/system/packages/linux-loong64/prebuilds.json b/native/system/packages/linux-loong64/prebuilds.json
+new file mode 100644
+index 00000000..2b7f14fd
+--- /dev/null
++++ b/native/system/packages/linux-loong64/prebuilds.json
+@@ -0,0 +1,24 @@
++{
++  "platform": "linux-loong64",
++  "binaries": [
++    {
++      "tool": "landlock-run",
++      "kind": "static-musl",
++      "path": "bin/landlock-run"
++    },
++    {
++      "tool": "flock",
++      "kind": "node-api",
++      "napi": 8,
++      "libc": "glibc",
++      "path": "bin/glibc/system.node"
++    },
++    {
++      "tool": "flock",
++      "kind": "node-api",
++      "napi": 8,
++      "libc": "musl",
++      "path": "bin/musl/system.node"
++    }
++  ]
++}
+diff --git a/package.json b/package.json
+index 40d1db19..459d1f2d 100644
+--- a/package.json
++++ b/package.json
+@@ -357,5 +357,10 @@
+     "@deepseek-ai/dsh-session-store": "workspace:*",
+     "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
+     "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
++  },
++  "optionalDependencies": {
++    "lefthook-linux-loong64": "https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz",
++    "lightningcss-linux-loong64-gnu": "https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz",
++    "node-addon-require-builtin-linux-loong64-gnu": "https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz"
+   }
+ }
+diff --git a/patches/sharp@0.35.5.patch b/patches/sharp@0.35.5.patch
+new file mode 100644
+index 00000000..800ff98e
+--- /dev/null
++++ b/patches/sharp@0.35.5.patch
+@@ -0,0 +1,26 @@
++diff --git a/dist/sharp.cjs b/dist/sharp.cjs
++--- a/dist/sharp.cjs
+++++ b/dist/sharp.cjs
++@@ -47,6 +47,9 @@
++         break;
++       case "linux-arm64":
++         sharp = require("@img/sharp-linux-arm64/sharp.node");
+++        break;
+++      case "linux-loong64":
+++        sharp = require("@img/sharp-linux-loong64/sharp.node");
++         break;
++       case "linux-ppc64":
++         sharp = require("@img/sharp-linux-ppc64/sharp.node");
++diff --git a/dist/sharp.mjs b/dist/sharp.mjs
++--- a/dist/sharp.mjs
+++++ b/dist/sharp.mjs
++@@ -47,6 +47,9 @@
++         break;
++       case "linux-arm64":
++         sharp = require("@img/sharp-linux-arm64/sharp.node");
+++        break;
+++      case "linux-loong64":
+++        sharp = require("@img/sharp-linux-loong64/sharp.node");
++         break;
++       case "linux-ppc64":
++         sharp = require("@img/sharp-linux-ppc64/sharp.node");
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index bf3fb011..8049216e 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -12,6 +12,8 @@ overrides:
+   '@deepseek-ai/cosmokit': link:vendor/cosmokit
+   '@deepseek-ai/schemastery': link:vendor/schemastery
+ 
++packageExtensionsChecksum: sha256-H57IRKxw0mKSFizxVUpJmE2YMrmsvu7WuVkzP72yMck=
++
+ patchedDependencies:
+   '@botiverse/oar@0.67.0': 65de2ca1966421e30893d8d4fed6a3d88e4247e131e7575fe791246e594538d6
+   '@earendil-works/pi-ai@1.9.0': ea28b0076c337ea67a1d01770a0b0721856143f595eb6ce3db9ea5699bb899da
+@@ -25,6 +27,7 @@ patchedDependencies:
+   mdast-util-gfm-autolink-literal@2.0.1: 7fa6fc7927128a45c3f148d31faf388806895e2de39c14a144200edbc1e7aaa0
+   micromark-extension-gfm-autolink-literal@2.1.0: 906ae7c0cd1f69e7ee308a41bc0542e0085276ac7517e56e96f0ccaf5a89327d
+   node-pty@1.2.0-beta.15: 9d30053266d0f39d3debe894c675867f6782da6bcadbc94a693b3cfb9eff8ed0
++  sharp@0.35.5: 28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3
+ 
+ importers:
+ 
+@@ -360,6 +363,16 @@ importers:
+       zod:
+         specifier: 4.6.6
+         version: 4.6.6
++    optionalDependencies:
++      lefthook-linux-loong64:
++        specifier: https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz
++        version: https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz
++      lightningcss-linux-loong64-gnu:
++        specifier: https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz
++        version: https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz
++      node-addon-require-builtin-linux-loong64-gnu:
++        specifier: https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz
++        version: https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz
+ 
+   apps/cli:
+     dependencies:
+@@ -973,7 +986,7 @@ importers:
+         version: 19.3.1(react@19.3.1)
+       sharp:
+         specifier: 0.35.5
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+       tencentcloud-sdk-nodejs-teo:
+         specifier: 4.1.330
+         version: 4.1.330(supports-color@9.4.0)
+@@ -1279,7 +1292,7 @@ importers:
+         version: 19.3.1(react@19.3.1)
+       sharp:
+         specifier: 0.35.5
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+       typescript:
+         specifier: ^6.0.3
+         version: 6.0.3
+@@ -1476,12 +1489,17 @@ importers:
+       '@deepseek-ai/node-addon-system-linux-arm64':
+         specifier: workspace:~
+         version: link:../linux-arm64
++      '@deepseek-ai/node-addon-system-linux-loong64':
++        specifier: workspace:~
++        version: link:../linux-loong64
+       '@deepseek-ai/node-addon-system-linux-x64':
+         specifier: workspace:~
+         version: link:../linux-x64
+ 
+   native/system/packages/linux-arm64: {}
+ 
++  native/system/packages/linux-loong64: {}
++
+   native/system/packages/linux-x64: {}
+ 
+   packages/account/deepseek-account:
+@@ -2505,7 +2523,7 @@ importers:
+         version: link:../../../vendor/schemastery
+       sharp:
+         specifier: 0.35.5
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+     devDependencies:
+       '@deepseek-ai/cordis':
+         specifier: workspace:~
+@@ -9434,7 +9452,7 @@ importers:
+         version: 19.3.1(react@19.3.1)
+       sharp:
+         specifier: ^0.35.3
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+ 
+   packages/computer-use/cua-animations:
+     dependencies:
+@@ -9631,7 +9649,7 @@ importers:
+         version: 8.20.0
+       sharp:
+         specifier: ^0.35.3
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+ 
+   packages/computer-use/cua-mcp:
+     dependencies:
+@@ -9871,7 +9889,7 @@ importers:
+         version: link:../../session/working-directory
+       sharp:
+         specifier: ^0.35.3
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+ 
+   packages/connector/cli-account:
+     dependencies:
+@@ -22129,7 +22147,7 @@ importers:
+         version: link:../../core/tools
+       sharp:
+         specifier: 0.35.5
+-        version: 0.35.5(@types/node@22.20.1)
++        version: 0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1)
+ 
+   packages/ssh/fs-ssh:
+     dependencies:
+@@ -26917,59 +26935,65 @@ packages:
+     os: [freebsd]
+ 
+   '@img/sharp-libvips-darwin-arm64@1.3.4':
+-    resolution: {integrity: sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==}
++    resolution: {integrity: sha512-cjWX99lVvkLxP0N0wOKbBRBUhNyR7AtlTmhGy0b9f5GmXobUIuuDUhOT9gosPA/2JkMbEwJVeAPyH4UVm/a9aQ==}
+     cpu: [arm64]
+     os: [darwin]
+ 
+   '@img/sharp-libvips-darwin-x64@1.3.4':
+-    resolution: {integrity: sha512-iR2OKH80yi0U+dUplyh3/xdpFvps6YkCwsXenIJxqxR1v9o+xtKTGbS9H7cps+2Vxjc8B1j96p75NmTGjIhtpQ==}
++    resolution: {integrity: sha512-Z/4V3+EZV0sluSihx1LD9IkfR56XaALsggyt7/1kLRfkpfBapHmquaj5pztLmhE//ijdEY+/PSMHSb4TgK+Rag==}
+     cpu: [x64]
+     os: [darwin]
+ 
+   '@img/sharp-libvips-linux-arm64@1.3.4':
+-    resolution: {integrity: sha512-Y3dgX/6lE2QhQb+Gxy0WZxfg9MEm/JBjamZpS2IklP7xIQoKN4hzAm7KcMVGtaVDt3neE9OKBC7vAfonA/Lr1A==}
++    resolution: {integrity: sha512-ETOxZSmSwu/CCCMvwv8DEr4ziq9PfmwORhDhzbN14E/03fn4vaebXaYisuhoCdud+Ozlv2xll8L88M+GKgiU+g==}
+     cpu: [arm64]
+     os: [linux]
+     libc: [glibc]
+ 
+   '@img/sharp-libvips-linux-arm@1.3.4':
+-    resolution: {integrity: sha512-LmRtTsOHuvM2+wlO2Db37dx5MiZhB0FvSunciw48YjdOkZz9KAiRbm8ujeMOA1INqmei5NapFxYEK1D1ZSidmw==}
++    resolution: {integrity: sha512-Of/9eb5HKOcfESn0TMZ5HgS8cpDWwO09YxrmG7qexTjhPhw/gWOTJL+5cYelgtyRXXzgVpHpsUWyTnpa5rpcAA==}
+     cpu: [arm]
+     os: [linux]
+     libc: [glibc]
+ 
++  '@img/sharp-libvips-linux-loong64@1.3.4':
++    resolution: {integrity: sha512-5ikPq7B9FlpELSKCAQeHHBpOcAxd41QU1XjHsaBltMRd76NiIe/ZOu8JCqxlYfRah35kNLH6BoFWrcwQw13w/Q==}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   '@img/sharp-libvips-linux-ppc64@1.3.4':
+-    resolution: {integrity: sha512-Le6boB8Tai0Nis+gIxIpKx68UDVVIqdR8Tin5Yf1z2LJJQLDJvCDRqRu+jC2qCoD+eIomonmOwB4smBRxfVpYQ==}
++    resolution: {integrity: sha512-sD7JVZF5VqfJ/5sfjoQg4bcuKTDsqZOej/9b1ef5P7BMAHTqXm+uHLNlAr2CkfcX4PZbhyj1Cl2iGkqPNFSRzw==}
+     cpu: [ppc64]
+     os: [linux]
+     libc: [glibc]
+ 
+   '@img/sharp-libvips-linux-riscv64@1.3.4':
+-    resolution: {integrity: sha512-aHkkIEHPRdQEegJN20MLmGtxYD9R2wQr3Cwpddnu5+YKMt6Uzax7S9h5gpZTo8wyrGuZSlfQ63OevL5mTyOC7Q==}
++    resolution: {integrity: sha512-TYKh4nGto1bvoc1j+8PexvB4anLP05vrMeVgtHwjw9zKD1RnE3JkqIedD6X2s6oXTAK/zJoD6Ei4XS468Sm0zg==}
+     cpu: [riscv64]
+     os: [linux]
+     libc: [glibc]
+ 
+   '@img/sharp-libvips-linux-s390x@1.3.4':
+-    resolution: {integrity: sha512-ra/mB6MikESDUO7Yg+Mi95bFBb9GsObURuhnOv3OqknjGe9sZrG8tCe9q0xSIGrtLgvgw0gKnFWcK4blSgQOuQ==}
++    resolution: {integrity: sha512-SsXdHssTHf10iyPA6tXzqM3bIct6s0ZH2VABGou/EbTgztwJaep+jmjkeDvy4dvtXvhDLqFn4bpc0kqgG6Th0A==}
+     cpu: [s390x]
+     os: [linux]
+     libc: [glibc]
+ 
+   '@img/sharp-libvips-linux-x64@1.3.4':
+-    resolution: {integrity: sha512-GJ//SSXbnwSDes02umB3nDJLFcQzw8a18V8fyhqr6tV515tOEMdImjjxj1AoafMRz56F3PHgftnj1QEKSU1zkw==}
++    resolution: {integrity: sha512-D5TEHiPAVIT4/GfvXklh+kSh4+Wuar5ux1J0UNuK5S0Wgbr2uznUemN9ul6Lnie+nxitC5dV/4pCzxpFiCgIpw==}
+     cpu: [x64]
+     os: [linux]
+     libc: [glibc]
+ 
+   '@img/sharp-libvips-linuxmusl-arm64@1.3.4':
+-    resolution: {integrity: sha512-hvulFwtjUcagsis6BBxHwGFwWoNZjgYmULGVrZcyfNbjA8hKILbRxGg15/7w5HDyXHXUos/j6baAWqnCyQ2DWA==}
++    resolution: {integrity: sha512-XgovJOAZqfFNKK3X7+DqORBlQM54OkF4n6piUF7FTol0ZvMMA31/AFgMfyrKEq++1mwjQOCpD/33wO7Pwv+LPg==}
+     cpu: [arm64]
+     os: [linux]
+     libc: [musl]
+ 
+   '@img/sharp-libvips-linuxmusl-x64@1.3.4':
+-    resolution: {integrity: sha512-6zXKeE/p39I1AmA3cJG35eyBGNqNddLnUXjhwBnsGjFPWqf5VKkDBEqaEkPDoTEtkxwi2vv8Tcr2mDyP4So7Fg==}
++    resolution: {integrity: sha512-tpM7JNkMRMUmNx68mYAX0MkZTqiV8lnUR5JsKPwP4GL57rF5L/wzQiLdRDIQLz2PzsZV1Fd9NhHAiThJ8CKumg==}
+     cpu: [x64]
+     os: [linux]
+     libc: [musl]
+@@ -26988,6 +27012,13 @@ packages:
+     os: [linux]
+     libc: [glibc]
+ 
++  '@img/sharp-linux-loong64@0.35.5':
++    resolution: {integrity: sha512-FUkjL3h4zzGFXS56AkANnquYsLBK34Jcu7V+OaNji34bTrkM46q+wncf6z+pQo2OLs6Hlng0EcVTdHQNiQqB5Q==}
++    engines: {node: '>=20.9.0'}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   '@img/sharp-linux-ppc64@0.35.5':
+     resolution: {integrity: sha512-QVxAAq8evVRI9ia2vqgwrmWucn5Dfv+JdWzj75pD8omHLPSP7f8p20O8jxzjCcuCEQEOtYOZUmX1hkiZ0kdevA==}
+     engines: {node: '>=20.9.0'}
+@@ -27040,19 +27071,19 @@ packages:
+     cpu: [wasm32]
+ 
+   '@img/sharp-win32-arm64@0.35.5':
+-    resolution: {integrity: sha512-X4t7g+7ZA5DKblCBEXGjUqqemj4vczING/5viFwAL8h4N3qYeyjwdCvRLHi4EdOUI+2Z7UFlp1VM+p/AuEtm6Q==}
++    resolution: {integrity: sha512-xojOKInwLY1Zy79HhsnfA6i1EeFiCr85wWXZg8M+5IATgvie5r3Ee0QP592kfpGZbDIAr33/zqsLwEhxTulbIg==}
+     engines: {node: '>=20.9.0'}
+     cpu: [arm64]
+     os: [win32]
+ 
+   '@img/sharp-win32-ia32@0.35.5':
+-    resolution: {integrity: sha512-5Zm82LoBc43nhwNybZlG7Y1KO//Zhsn306fQl29ZOuStHLGTo3BWL83q3cznX0poxSAMuYL1On/BHBxkBeKr6A==}
++    resolution: {integrity: sha512-tybggjIsIwiR1C1BLqsXQ9OGP7JuU/YEj+YfwLt7fLvpDVHeJl9+tSWov/8M9AsFZRF03XMaoebbge6pwTnzjQ==}
+     engines: {node: ^20.9.0}
+     cpu: [ia32]
+     os: [win32]
+ 
+   '@img/sharp-win32-x64@0.35.5':
+-    resolution: {integrity: sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg==}
++    resolution: {integrity: sha512-Wx7xZo/vHt+/ry1XC/3p0hTBprhgPmVRIJ4xXnFk/wfojnAKBvi3spNolovvnj4Dry7SXXh2rVW3OXT77Bi4mg==}
+     engines: {node: '>=20.9.0'}
+     cpu: [x64]
+     os: [win32]
+@@ -27730,6 +27761,11 @@ packages:
+     cpu: [arm64]
+     os: [linux]
+ 
++  '@oxlint-tsgolint/linux-loong64@7.0.2001':
++    resolution: {integrity: sha512-iXWMzQGmJ+HST/GqKnvSy4QBMEqusMZJg3+BuOdNAnl8ZzC17nedb8qUA9PsKSkEGArQ32ywIsuHEHd+WWaRGQ==}
++    cpu: [loong64]
++    os: [linux]
++
+   '@oxlint-tsgolint/linux-x64@7.0.2001':
+     resolution: {integrity: sha512-UDezNqdECVmngu2TPnjaS1YoAmcTaBoI5lV9vk3VahBxoi+I5r9k3iJTT7qZoYWOXTD/7T7bNcwRgrocR6BscQ==}
+     cpu: [x64]
+@@ -27801,6 +27837,13 @@ packages:
+     os: [linux]
+     libc: [musl]
+ 
++  '@oxlint/binding-linux-loong64-gnu@1.81.0':
++    resolution: {integrity: sha512-OndNELQSBfMvx2/JrFw41MgiQ/8To01gpvzAzrs1NqSjc4PFLqJZBY4YkiwAFiz3NS/SDndNcPOHp7S9h7rNKw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   '@oxlint/binding-linux-ppc64-gnu@1.81.0':
+     resolution: {integrity: sha512-TFqLja3uYmVSte6nof9GWrex9Z8WgdZrNiLC6Te5rXGDqXB2y4j/26iFhwosXiAFqDhE9JJVuuCkDKLwptTn1g==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+@@ -28038,6 +28081,20 @@ packages:
+     os: [linux]
+     libc: [musl]
+ 
++  '@rolldown/binding-linux-loong64-gnu@1.1.1':
++    resolution: {integrity: sha512-P9OQjmfYVfXf+Dp2A7XXzSXcfC9N9VMUGWZKu0UzSSJEPJ/25hKscVEMzvTxyu3c8EpFFsRER0X3kkwvlQlRdw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
++  '@rolldown/binding-linux-loong64-gnu@1.2.7':
++    resolution: {integrity: sha512-LsNSgbRrt2KdOdPhbVAu5j58578phR1XZa36w1expF9AXGuTIq/CJp4FEjtFTxyfVe2m7lzKj+J6hTqE6wuvjg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   '@rolldown/binding-linux-ppc64-gnu@1.1.1':
+     resolution: {integrity: sha512-1WK84XPeio3tjP1sM/TMXiC0G1i1iq1qGZ71KfNQjEFLU1kwD+Cv5T8nGySg/JUFwLbaScu6ve9DmeXlmqpkFA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+@@ -31286,6 +31343,12 @@ packages:
+     cpu: [arm64]
+     os: [linux]
+ 
++  lefthook-linux-loong64@https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz:
++    resolution: {integrity: sha512-lrEU/a92e+GLf11Hr/ohMOB2PlY4qTjItQDs8QKTaB/1i1Tl8ntkxqlSWmmlgsurnMLbPxUv0ovs6UPygS7zaA==, tarball: https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz}
++    version: 2.1.12
++    cpu: [loong64]
++    os: [linux]
++
+   lefthook-linux-x64@2.1.12:
+     resolution: {integrity: sha512-DmU6xfvqVoFdW+STyc70YI4Ry8vkHGKHx+IJ1Js/Gacq5dv+fiwNzwle3bi28EkL6P8xY67B/CfQfRj4SRU4tg==}
+     cpu: [x64]
+@@ -31374,6 +31437,14 @@ packages:
+     os: [linux]
+     libc: [musl]
+ 
++  lightningcss-linux-loong64-gnu@https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz:
++    resolution: {integrity: sha512-sb59t8u/d6KBiIaRM6nglI6Qy9U7VcJ7YErtEUBFFC48sPytk20ieD2ANJrionsvg1Tc8bfrf5ju9WMVDKFz4Q==, tarball: https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz}
++    version: 1.33.0
++    engines: {node: '>= 12.0.0'}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   lightningcss-linux-x64-gnu@1.33.0:
+     resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
+     engines: {node: '>= 12.0.0'}
+@@ -31837,6 +31908,14 @@ packages:
+     os: [linux]
+     libc: [musl]
+ 
++  node-addon-require-builtin-linux-loong64-gnu@https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz:
++    resolution: {integrity: sha512-2kIe0+LR//a0sl7sPk4EZ7G5Ijh9yRDbl2pGLGSEzgcID3hY1ShYamBELE64bHudcCfo3Ahnr5v359k0qD5mJQ==, tarball: https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz}
++    version: 0.1.10
++    engines: {node: '>=20'}
++    cpu: [loong64]
++    os: [linux]
++    libc: [glibc]
++
+   node-addon-require-builtin-linux-x64-gnu@0.1.10:
+     resolution: {integrity: sha512-56djgaTd3gHJAbt0Cs26EZJdE3Op+ZOAO0yRQodU3ncld9GwCdjTE9TWeIjPYNXQY2pVl8K+sVdzbSUaOGxVDg==}
+     engines: {node: '>=20'}
+@@ -35295,6 +35374,9 @@ snapshots:
+   '@img/sharp-libvips-linux-arm@1.3.4':
+     optional: true
+ 
++  '@img/sharp-libvips-linux-loong64@1.3.4':
++    optional: true
++
+   '@img/sharp-libvips-linux-ppc64@1.3.4':
+     optional: true
+ 
+@@ -35323,6 +35405,11 @@ snapshots:
+       '@img/sharp-libvips-linux-arm': 1.3.4
+     optional: true
+ 
++  '@img/sharp-linux-loong64@0.35.5':
++    optionalDependencies:
++      '@img/sharp-libvips-linux-loong64': 1.3.4
++    optional: true
++
+   '@img/sharp-linux-ppc64@0.35.5':
+     optionalDependencies:
+       '@img/sharp-libvips-linux-ppc64': 1.3.4
+@@ -36024,6 +36111,9 @@ snapshots:
+   '@oxlint-tsgolint/linux-arm64@7.0.2001':
+     optional: true
+ 
++  '@oxlint-tsgolint/linux-loong64@7.0.2001':
++    optional: true
++
+   '@oxlint-tsgolint/linux-x64@7.0.2001':
+     optional: true
+ 
+@@ -36060,6 +36150,9 @@ snapshots:
+   '@oxlint/binding-linux-arm64-musl@1.81.0':
+     optional: true
+ 
++  '@oxlint/binding-linux-loong64-gnu@1.81.0':
++    optional: true
++
+   '@oxlint/binding-linux-ppc64-gnu@1.81.0':
+     optional: true
+ 
+@@ -36203,6 +36296,12 @@ snapshots:
+   '@rolldown/binding-linux-arm64-musl@1.2.7':
+     optional: true
+ 
++  '@rolldown/binding-linux-loong64-gnu@1.1.1':
++    optional: true
++
++  '@rolldown/binding-linux-loong64-gnu@1.2.7':
++    optional: true
++
+   '@rolldown/binding-linux-ppc64-gnu@1.1.1':
+     optional: true
+ 
+@@ -39697,6 +39796,9 @@ snapshots:
+   lefthook-linux-arm64@2.1.12:
+     optional: true
+ 
++  lefthook-linux-loong64@https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz:
++    optional: true
++
+   lefthook-linux-x64@2.1.12:
+     optional: true
+ 
+@@ -39761,6 +39863,9 @@ snapshots:
+   lightningcss-linux-arm64-musl@1.33.0:
+     optional: true
+ 
++  lightningcss-linux-loong64-gnu@https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz:
++    optional: true
++
+   lightningcss-linux-x64-gnu@1.33.0:
+     optional: true
+ 
+@@ -40361,6 +40466,11 @@ snapshots:
+       node-addon-native-custom-loader: 0.1.10
+     optional: true
+ 
++  node-addon-require-builtin-linux-loong64-gnu@https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz:
++    dependencies:
++      node-addon-native-custom-loader: 0.1.10
++    optional: true
++
+   node-addon-require-builtin-linux-x64-gnu@0.1.10:
+     dependencies:
+       node-addon-native-custom-loader: 0.1.10
+@@ -40560,6 +40670,7 @@ snapshots:
+       '@oxlint-tsgolint/darwin-arm64': 7.0.2001
+       '@oxlint-tsgolint/darwin-x64': 7.0.2001
+       '@oxlint-tsgolint/linux-arm64': 7.0.2001
++      '@oxlint-tsgolint/linux-loong64': 7.0.2001
+       '@oxlint-tsgolint/linux-x64': 7.0.2001
+       '@oxlint-tsgolint/win32-arm64': 7.0.2001
+       '@oxlint-tsgolint/win32-x64': 7.0.2001
+@@ -40575,6 +40686,7 @@ snapshots:
+       '@oxlint/binding-linux-arm-musleabihf': 1.81.0
+       '@oxlint/binding-linux-arm64-gnu': 1.81.0
+       '@oxlint/binding-linux-arm64-musl': 1.81.0
++      '@oxlint/binding-linux-loong64-gnu': 1.81.0
+       '@oxlint/binding-linux-ppc64-gnu': 1.81.0
+       '@oxlint/binding-linux-riscv64-gnu': 1.81.0
+       '@oxlint/binding-linux-riscv64-musl': 1.81.0
+@@ -41032,6 +41144,7 @@ snapshots:
+       '@rolldown/binding-linux-arm-gnueabihf': 1.1.1
+       '@rolldown/binding-linux-arm64-gnu': 1.1.1
+       '@rolldown/binding-linux-arm64-musl': 1.1.1
++      '@rolldown/binding-linux-loong64-gnu': 1.1.1
+       '@rolldown/binding-linux-ppc64-gnu': 1.1.1
+       '@rolldown/binding-linux-s390x-gnu': 1.1.1
+       '@rolldown/binding-linux-x64-gnu': 1.1.1
+@@ -41054,6 +41167,7 @@ snapshots:
+       '@rolldown/binding-linux-arm-gnueabihf': 1.2.7
+       '@rolldown/binding-linux-arm64-gnu': 1.2.7
+       '@rolldown/binding-linux-arm64-musl': 1.2.7
++      '@rolldown/binding-linux-loong64-gnu': 1.2.7
+       '@rolldown/binding-linux-ppc64-gnu': 1.2.7
+       '@rolldown/binding-linux-s390x-gnu': 1.2.7
+       '@rolldown/binding-linux-x64-gnu': 1.2.7
+@@ -41203,7 +41317,7 @@ snapshots:
+ 
+   setprototypeof@1.2.0: {}
+ 
+-  sharp@0.35.5(@types/node@22.20.1):
++  sharp@0.35.5(patch_hash=28a268231fac0582154fa0d212337a3af49d61aa3bb1d28ee6d774371522c9f3)(@types/node@22.20.1):
+     dependencies:
+       '@img/colour': 1.1.0
+       detect-libc: 2.1.2
+@@ -41216,6 +41330,7 @@ snapshots:
+       '@img/sharp-libvips-darwin-x64': 1.3.4
+       '@img/sharp-libvips-linux-arm': 1.3.4
+       '@img/sharp-libvips-linux-arm64': 1.3.4
++      '@img/sharp-libvips-linux-loong64': 1.3.4
+       '@img/sharp-libvips-linux-ppc64': 1.3.4
+       '@img/sharp-libvips-linux-riscv64': 1.3.4
+       '@img/sharp-libvips-linux-s390x': 1.3.4
+@@ -41224,6 +41339,7 @@ snapshots:
+       '@img/sharp-libvips-linuxmusl-x64': 1.3.4
+       '@img/sharp-linux-arm': 0.35.5
+       '@img/sharp-linux-arm64': 0.35.5
++      '@img/sharp-linux-loong64': 0.35.5
+       '@img/sharp-linux-ppc64': 0.35.5
+       '@img/sharp-linux-riscv64': 0.35.5
+       '@img/sharp-linux-s390x': 0.35.5
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index d5a89f27..91b8ab4a 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -1,3 +1,4 @@
++forceLegacyDeploy: true
+ packages:
+   - vendor/*
+   - vendor/im/*
+@@ -34,6 +35,25 @@ peerDependencyRules:
+ # is a hard install error). Every such package MUST be listed; we deny by
+ # default and only allow scripts we need. esbuild (native binary) and lefthook
+ # (git hooks) genuinely need theirs.
++# Add LoongArch64 artifacts alongside the upstream optional binaries.
++packageExtensions:
++  oxlint@1.81.0:
++    optionalDependencies:
++      '@oxlint/binding-linux-loong64-gnu': 1.81.0
++  oxlint-tsgolint@7.0.2001:
++    optionalDependencies:
++      '@oxlint-tsgolint/linux-loong64': 7.0.2001
++  rolldown@1.1.1:
++    optionalDependencies:
++      '@rolldown/binding-linux-loong64-gnu': 1.1.1
++  rolldown@1.2.7:
++    optionalDependencies:
++      '@rolldown/binding-linux-loong64-gnu': 1.2.7
++  sharp@0.35.5:
++    optionalDependencies:
++      '@img/sharp-linux-loong64': 0.35.5
++      '@img/sharp-libvips-linux-loong64': 1.3.4
++
+ allowBuilds:
+   esbuild: true
+   lefthook: true
+@@ -143,3 +163,4 @@ patchedDependencies:
+   mdast-util-gfm-autolink-literal@2.0.1: patches/mdast-util-gfm-autolink-literal@2.0.1.patch
+   micromark-extension-gfm-autolink-literal@2.1.0: patches/micromark-extension-gfm-autolink-literal@2.1.0.patch
+   node-pty@1.2.0-beta.15: patches/node-pty@1.2.0-beta.15.patch
++  sharp@0.35.5: patches/sharp@0.35.5.patch

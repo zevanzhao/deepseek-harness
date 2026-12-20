@@ -357,5 +357,10 @@
     "@deepseek-ai/dsh-session-store": "workspace:*",
     "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
     "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+  },
+  "optionalDependencies": {
+    "lefthook-linux-loong64": "https://registry.loong64.com/lefthook-linux-loong64/-/lefthook-linux-loong64-2.1.12.tgz",
+    "lightningcss-linux-loong64-gnu": "https://registry.loong64.com/lightningcss-linux-loong64-gnu/-/lightningcss-linux-loong64-gnu-1.33.0.tgz",
+    "node-addon-require-builtin-linux-loong64-gnu": "https://registry.loongnix.cn:5873/node-addon-require-builtin-linux-loong64-gnu/-/node-addon-require-builtin-linux-loong64-gnu-0.1.10.tgz"
   }
 }
