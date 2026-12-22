@@ -16,13 +16,22 @@
 # =============================================================================
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 解析符号链接后再定位安装目录: deb 的 /usr/bin/deepseek-harness 指向
+# /opt/deepseek-harness/deepseek-harness, 不能按 /usr/bin 查找 .bin。
+SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
+HERE="$(cd "$(dirname -- "$SELF")" && pwd)"
 
 # 底层 electron 二进制 (由 electron-builder 产出, 此处已重命名为 .bin)
 BIN="$HERE/deepseek-harness.bin"
 if [[ ! -x "$BIN" ]]; then
-  # 兜底: 若未重命名, 直接使用同名二进制
-  BIN="$HERE/deepseek-harness"
+  # 兼容未重命名的旧布局; 绝不能回退到启动器自身, 否则会无限 exec。
+  CANDIDATE="$HERE/deepseek-harness"
+  if [[ -x "$CANDIDATE" && "$CANDIDATE" != "$SELF" ]]; then
+    BIN="$CANDIDATE"
+  else
+    echo "deepseek-harness: 找不到 Electron 二进制: $HERE/deepseek-harness.bin" >&2
+    exit 1
+  fi
 fi
 
 # 1) 清除可能让 electron 退化为 node 的环境变量
