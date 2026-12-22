@@ -69,19 +69,20 @@ deb 依赖 `nodejs (>= 24.22.3)`、`ca-certificates`、`libc6`、`libstdc++6` �
 
 - 在 CLI/Web 交付之后单独构建，使用 Electron 43.7.7 loong64（darkyzhou/electron-loong64，内置 Node 24.21.0），以及适配到 rc.4 的 MIT 许可 rc.3 适配配方 acdcGGE/dsh_desktop-loong64。
 - 产物：
-  - `deepseek-harness_0.3.0.rc.4-1_loong64.deb`
+  - `deepseek-harness_0.3.0.rc.4-2_loong64.deb`
   - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz`
   - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz`
   - `deepseek-harness.desktop`、`install.sh`、`SHA256SUMS`
 - SHA-256：
   ```text
-  49ed169686640a5f9ee2a17bfc88815186f9424c10de94bb0af2cf4352ffc35a  deepseek-harness_0.3.0.rc.4-1_loong64.deb
-  b9a9658ed2ad4949ebbbe1e5767b681e27f97124a6533107d7bba39a8cd66599  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
-  3a84f9dfb5f546fcb31de021c2ed6ffba3b4f953ff65a8c6bab84554f53a8ab8  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+  2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+  63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+  a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
   40e2bf471e8730f62fa3731ef3789f16a35de36beb97a119bbef8c72e772a816  install.sh
   ```
 - 已验证：10/10 构建门禁、prepare-dsh + 打包运行时冒烟测试、Office WASM DOCX/XLSX/PPTX 往返转换、CLI 插件安装/卸载、使用 Electron 43.7.7 启动独立 tar 包（打印 dsh web URL）。详情和注意事项（未签名、复用 rc.3 构建的 wheels/sherpa/pty、内置 compat 库）见 `loong64/desktop/RELEASE_NOTES-0.3.0-rc.4.md`。
+- 修复 `/usr/bin/deepseek-harness` 符号链接启动器的递归 exec 问题，并重新打包 deb（`0.3.0.rc.4-2`）及 tar.gz/tar.xz。
 
 ## 说明
 
@@ -179,14 +180,14 @@ also includes check-deps.sh.
   (darkyzhou/electron-loong64, embedded Node 24.21.0) and the MIT-licensed
   rc.3 adaptation recipe acdcGGE/dsh_desktop-loong64 adapted to rc.4.
 - Artifacts:
-  - deepseek-harness_0.3.0.rc.4-1_loong64.deb
+  - deepseek-harness_0.3.0.rc.4-2_loong64.deb
   - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
   - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   - deepseek-harness.desktop, install.sh, SHA256SUMS
 - SHA-256:
-  49ed169686640a5f9ee2a17bfc88815186f9424c10de94bb0af2cf4352ffc35a  deepseek-harness_0.3.0.rc.4-1_loong64.deb
-  b9a9658ed2ad4949ebbbe1e5767b681e27f97124a6533107d7bba39a8cd66599  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
-  3a84f9dfb5f546fcb31de021c2ed6ffba3b4f953ff65a8c6bab84554f53a8ab8  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+  2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+  63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+  a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
   40e2bf471e8730f62fa3731ef3789f16a35de36beb97a119bbef8c72e772a816  install.sh
 - Verified: 10/10 build gates, prepare-dsh + packaged-runtime smoke, Office
@@ -194,6 +195,8 @@ also includes check-deps.sh.
   launch with Electron 43.7.7 (prints dsh web URL). See
   loong64/desktop/RELEASE_NOTES-0.3.0-rc.4.md for details and caveats
   (unsigned, reused rc.3-built wheels/sherpa/pty, bundled compat libs).
+- Fixed the `/usr/bin/deepseek-harness` symlink launcher recursive-exec bug and
+  rebuilt the deb (`0.3.0.rc.4-2`) plus tar.gz/tar.xz.
 
 ## Notes
 

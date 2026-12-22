@@ -88,7 +88,7 @@ acdcGGE/dsh_desktop-loong64 (MIT), adapted to rc.4. Details and provenance:
 | prepare-dsh smoke | passed; node=24.21.0; koffi/sharp/html/pty/pnpm/grep/glob true; CLI plugin install/remove passed; Office DOCX/XLSX/PPTX conversions passed |
 | Packaged runtime smoke | passed (`smoke-packaged-runtime.ts --unsigned`) |
 | electron-builder | produced `linux-loong64-unpacked` (app.asar ~390 MB), unsigned |
-| Linux unpacked app | ~1.6 GB installed; deb built 387 MB (`Version: 0.3.0.rc.4-1`) |
+| Linux unpacked app | ~1.6 GB installed; deb built 387 MB (`Version: 0.3.0.rc.4-2`) |
 | Tar archive clean launch | Electron + renderer/utility/GPU processes started; printed `dsh web: http://127.0.0.1:43677/?token=...` under Xvfb :93 |
 | Compat libs | bundled `libxml2.so.2`, `libopenblas.so.0`, `libgfortran.so.5`; deb also Depends on `libopenblas0-pthread`, `libxml2` |
 | Limitations | unsigned; Electron 43.7.7 instead of 44.11.5; rc.3-built wheels/sherpa/pty reused (matching versions) because host lacks apt dev packages; no voice models; placeholder updates |
@@ -96,9 +96,9 @@ acdcGGE/dsh_desktop-loong64 (MIT), adapted to rc.4. Details and provenance:
 Desktop artifacts and SHA-256:
 
 ```
-49ed169686640a5f9ee2a17bfc88815186f9424c10de94bb0af2cf4352ffc35a  deepseek-harness_0.3.0.rc.4-1_loong64.deb
-b9a9658ed2ad4949ebbbe1e5767b681e27f97124a6533107d7bba39a8cd66599  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
-3a84f9dfb5f546fcb31de021c2ed6ffba3b4f953ff65a8c6bab84554f53a8ab8  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
+2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
+a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
 37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
 40e2bf471e8730f62fa3731ef3789f16a35de36beb97a119bbef8c72e772a816  install.sh
 ```

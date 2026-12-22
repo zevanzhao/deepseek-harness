@@ -110,7 +110,7 @@ community build rather than rebuilt locally:
    `--ozone-platform=x11`, so the tar/deb work without host installs.
 8. Package:
    ```sh
-   ./make-deb.sh        # dist/deepseek-harness_0.3.0.rc.4-1_loong64.deb
+   ./make-deb.sh        # dist/deepseek-harness_0.3.0.rc.4-2_loong64.deb
    ./make-dist.sh       # dist/deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz/.xz + install.sh/desktop
    ```
    `make-deb.sh` Depends includes `libopenblas0-pthread` and `libxml2` (forky
