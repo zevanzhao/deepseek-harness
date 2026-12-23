@@ -69,13 +69,13 @@ deb 依赖 `nodejs (>= 24.22.3)`、`ca-certificates`、`libc6`、`libstdc++6` �
 
 - 在 CLI/Web 交付之后单独构建，使用 Electron 43.7.7 loong64（darkyzhou/electron-loong64，内置 Node 24.21.0），以及适配到 rc.4 的 MIT 许可 rc.3 适配配方 acdcGGE/dsh_desktop-loong64。
 - 产物：
-  - `deepseek-harness_0.3.0.rc.4-2_loong64.deb`
+  - `deepseek-harness_0.3.0.rc.4-3_loong64.deb`
   - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz`
   - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz`
   - `deepseek-harness.desktop`、`install.sh`、`SHA256SUMS`
 - SHA-256：
   ```text
-  2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+  97edcbd01f18acbd29f0e4724576855f9a238e2db219fa94c2898081dfaa1064  deepseek-harness_0.3.0.rc.4-3_loong64.deb
   63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
   a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
@@ -83,6 +83,7 @@ deb 依赖 `nodejs (>= 24.22.3)`、`ca-certificates`、`libc6`、`libstdc++6` �
   ```
 - 已验证：10/10 构建门禁、prepare-dsh + 打包运行时冒烟测试、Office WASM DOCX/XLSX/PPTX 往返转换、CLI 插件安装/卸载、使用 Electron 43.7.7 启动独立 tar 包（打印 dsh web URL）。详情和注意事项（未签名、复用 rc.3 构建的 wheels/sherpa/pty、内置 compat 库）见 `loong64/desktop/RELEASE_NOTES-0.3.0-rc.4.md`。
 - 修复 `/usr/bin/deepseek-harness` 符号链接启动器的递归 exec 问题，并重新打包 deb（`0.3.0.rc.4-2`）及 tar.gz/tar.xz。
+- deb 依赖已从旧 ABI 的 `libxml2` 改为 forky 常规源提供的 `libxml2-16`；`libxml2.so.2` 继续由包内 `compat-libs` 提供，安装不再需要 snapshot 源中的旧 `libxml2` 包。
 
 ## 说明
 
@@ -180,12 +181,12 @@ also includes check-deps.sh.
   (darkyzhou/electron-loong64, embedded Node 24.21.0) and the MIT-licensed
   rc.3 adaptation recipe acdcGGE/dsh_desktop-loong64 adapted to rc.4.
 - Artifacts:
-  - deepseek-harness_0.3.0.rc.4-2_loong64.deb
+  - deepseek-harness_0.3.0.rc.4-3_loong64.deb
   - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
   - deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   - deepseek-harness.desktop, install.sh, SHA256SUMS
 - SHA-256:
-  2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+  97edcbd01f18acbd29f0e4724576855f9a238e2db219fa94c2898081dfaa1064  deepseek-harness_0.3.0.rc.4-3_loong64.deb
   63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
   a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
   37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
@@ -197,6 +198,7 @@ also includes check-deps.sh.
   (unsigned, reused rc.3-built wheels/sherpa/pty, bundled compat libs).
 - Fixed the `/usr/bin/deepseek-harness` symlink launcher recursive-exec bug and
   rebuilt the deb (`0.3.0.rc.4-2`) plus tar.gz/tar.xz.
+- Changed the deb dependency from the old-ABI `libxml2` package to `libxml2-16` from the regular forky repository; `libxml2.so.2` remains bundled in `compat-libs`, so installing no longer needs the old `libxml2` package from the snapshot repository.
 
 ## Notes
 

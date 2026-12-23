@@ -26,7 +26,7 @@ CLI/Web artifacts for `0.3.0-rc.4`:
 
 Desktop (Electron 43.7.7, unsigned/experimental) artifacts:
 
-- `deepseek-harness_0.3.0.rc.4-2_loong64.deb` — installs `/opt/deepseek-harness` + `/usr/bin/deepseek-harness`
+- `deepseek-harness_0.3.0.rc.4-3_loong64.deb` — installs `/opt/deepseek-harness` + `/usr/bin/deepseek-harness`
 - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz`
 - `deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz`
 - `deepseek-harness.desktop`, `install.sh`, `SHA256SUMS`

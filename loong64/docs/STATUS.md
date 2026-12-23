@@ -88,15 +88,15 @@ acdcGGE/dsh_desktop-loong64 (MIT), adapted to rc.4. Details and provenance:
 | prepare-dsh smoke | passed; node=24.21.0; koffi/sharp/html/pty/pnpm/grep/glob true; CLI plugin install/remove passed; Office DOCX/XLSX/PPTX conversions passed |
 | Packaged runtime smoke | passed (`smoke-packaged-runtime.ts --unsigned`) |
 | electron-builder | produced `linux-loong64-unpacked` (app.asar ~390 MB), unsigned |
-| Linux unpacked app | ~1.6 GB installed; deb built 387 MB (`Version: 0.3.0.rc.4-2`) |
+| Linux unpacked app | ~1.6 GB installed; deb built 387 MB (`Version: 0.3.0.rc.4-3`) |
 | Tar archive clean launch | Electron + renderer/utility/GPU processes started; printed `dsh web: http://127.0.0.1:43677/?token=...` under Xvfb :93 |
-| Compat libs | bundled `libxml2.so.2`, `libopenblas.so.0`, `libgfortran.so.5`; deb also Depends on `libopenblas0-pthread`, `libxml2` |
+| Compat libs | bundled `libxml2.so.2`, `libopenblas.so.0`, `libgfortran.so.5`; deb also Depends on `libopenblas0-pthread`, `libxml2-16` |
 | Limitations | unsigned; Electron 43.7.7 instead of 44.11.5; rc.3-built wheels/sherpa/pty reused (matching versions) because host lacks apt dev packages; no voice models; placeholder updates |
 
 Desktop artifacts and SHA-256:
 
 ```
-2a8598f05affe74ab510875b1ecb9eaaba3d15d2ee7216a2a287244fc594bcee  deepseek-harness_0.3.0.rc.4-2_loong64.deb
+97edcbd01f18acbd29f0e4724576855f9a238e2db219fa94c2898081dfaa1064  deepseek-harness_0.3.0.rc.4-3_loong64.deb
 63c1b9e8bfc4e8827623169d6f03e0cc05581021e9f689b78e1d212af4ac0971  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.gz
 a860f27324a2861668296ecb33967651ad44aed54e335d2cf144170c80bbea40  deepseek-harness-0.3.0-rc.4-linux-loong64.tar.xz
 37557123e839fe7099495f4738dcac66478a2fcc5c555ca698f32632f56c43eb  deepseek-harness.desktop
